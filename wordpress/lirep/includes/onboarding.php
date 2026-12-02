@@ -1,6 +1,6 @@
 <?php
 /**
- * LIREP v1.7.9 — WordPress self-service onboarding.
+ * LIREP 1.7.16-RC1 — WordPress self-service onboarding.
  * No Supabase keys, platform credentials or service-role secrets are stored here.
  */
 if (!defined('ABSPATH')) { exit; }
@@ -62,6 +62,15 @@ function lirep_onboarding_error_message($reason) {
         'invalid_token' => 'La solicitud de activación ya no es válida. Reinicia el registro.',
         'expired' => 'La solicitud caducó. Reinicia el registro desde Ajustes → LIREP.',
         'rate_limited' => 'Demasiados intentos. Espera un momento antes de continuar.',
+        'registration_conflict' => 'Existe una solicitud pendiente para este RUC o dominio. Contacta a soporte para recuperarla.',
+        'company_or_domain_already_registered' => 'El RUC o el dominio ya están registrados. Contacta a soporte para vincularlos.',
+        'email_send_failed_retry_registration' => 'No se pudo enviar el correo de verificación. Comprueba la configuración del remitente LIREP.',
+        'email_send_failed' => 'No se pudo enviar el correo de acceso. Inténtalo más tarde.',
+        'database_operation_failed' => 'El servicio no pudo registrar la solicitud. Contacta a soporte LIREP.',
+        'database_activation_failed' => 'La verificación se completó, pero no se pudo activar la empresa. Contacta a soporte LIREP.',
+        'auth_invitation_failed' => 'No se pudo preparar el acceso administrativo. Contacta a soporte LIREP.',
+        'validation_error' => 'Comprueba el RUC, el correo, el dominio y los datos obligatorios.',
+        'request_not_found' => 'La solicitud ya no está disponible. Reinicia la activación.',
     );
     return isset($messages[$reason]) ? $messages[$reason] :
         'El servicio de activación está temporalmente no disponible. Inténtalo más tarde.';
@@ -103,6 +112,10 @@ function lirep_onboarding_apply_verified_status($status) {
     $pending = get_option('lirep_onboarding_state', array());
     if (is_array($pending) && !empty($pending['legal_name'])) {
         update_option('lirep_company_name', sanitize_text_field($pending['legal_name']), false);
+    }
+    // QA265: conserve the verified company contact from pending onboarding.
+    if (is_array($pending) && !empty($pending['email']) && is_email($pending['email'])) {
+        update_option('lirep_company_admin_email', sanitize_email($pending['email']), false);
     }
     update_option('lirep_public_prefix', $prefix, false);
     if (get_option('lirep_public_prefix', '') !== $prefix) { return false; }
