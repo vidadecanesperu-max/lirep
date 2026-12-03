@@ -5,6 +5,15 @@
  */
 if (!defined('ABSPATH')) exit;
 
+function lirep_fleet_lock() {
+    $key='lirep_fleet_operation_lock';
+    $started=(int)get_option($key,0);
+    if ($started>0 && $started<time()-600) delete_option($key);
+    if (!add_option($key,time(),'no',false))
+        wp_send_json_error(array('message'=>'Otra operación LIREP está en curso en este dominio.'),409);
+    // This also unlocks after a WordPress JSON/redirect exit or a PHP fatal.
+    register_shutdown_function(function() use ($key){delete_option($key);});
+}
 function lirep_fleet_check() {
     if (!is_ssl() || !current_user_can('update_plugins') ||
         !check_ajax_referer('lirep_fleet_' . get_current_user_id(), 'nonce', false)) {
@@ -83,7 +92,7 @@ function lirep_fleet_status() {
       'backup'=>$backup?array('version'=>$backup['version'],'sha256'=>$backup['sha256'],'download_url'=>lirep_fleet_download_url()):null));
 }
 function lirep_fleet_backup() {
-    lirep_fleet_check();$row=lirep_fleet_snapshot_create();
+    lirep_fleet_check();lirep_fleet_lock();$row=lirep_fleet_snapshot_create();
     if (is_wp_error($row)) wp_send_json_error(array('message'=>$row->get_error_message()),409);
     wp_send_json_success(array('version'=>$row['version'],'sha256'=>$row['sha256'],'download_url'=>lirep_fleet_download_url()));
 }
@@ -98,8 +107,8 @@ function lirep_fleet_download() {
     header('Content-Length: '.filesize($row['file']));readfile($row['file']);exit;
 }
 function lirep_fleet_upgrade() {
-    lirep_fleet_check();$backup=lirep_fleet_snapshot();
-    if (!$backup || $backup['prefix']!==lirep_valid_prefix(get_option('lirep_public_prefix','')) ||
+    lirep_fleet_check();lirep_fleet_lock();$backup=lirep_fleet_snapshot();
+    if (!$backup || $backup['version']!==LIREP_VERSION || $backup['prefix']!==lirep_valid_prefix(get_option('lirep_public_prefix','')) ||
         !hash_equals($backup['sha256'],hash_file('sha256',$backup['file'])))
         wp_send_json_error(array('message'=>'Primero crea un respaldo privado de esta empresa.'),409);
     $release=lirep_release_info();
@@ -128,7 +137,7 @@ function lirep_fleet_upgrade() {
     wp_send_json_success(array('version'=>$actual,'backup_sha256'=>$backup['sha256']));
 }
 function lirep_fleet_rollback() {
-    lirep_fleet_check();$row=lirep_fleet_snapshot();
+    lirep_fleet_check();lirep_fleet_lock();$row=lirep_fleet_snapshot();
     if (!$row || $row['prefix']!==lirep_valid_prefix(get_option('lirep_public_prefix','')))
         wp_send_json_error(array('message'=>'Respaldo no disponible para esta empresa.'),409);
     if (!hash_equals($row['sha256'],hash_file('sha256',$row['file'])))
