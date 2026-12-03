@@ -1,6 +1,6 @@
 <?php
 /**
- * LIREP 1.7.16 — WordPress self-service onboarding.
+ * LIREP 1.7.17-RC1 — WordPress self-service onboarding.
  * No Supabase keys, platform credentials or service-role secrets are stored here.
  */
 if (!defined('ABSPATH')) { exit; }
