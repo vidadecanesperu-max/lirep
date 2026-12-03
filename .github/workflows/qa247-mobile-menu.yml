@@ -33,6 +33,7 @@ jobs:
           node admin/tests/qa283-superadmin.mjs
           node admin/tests/qa284a-materials.mjs
           node wordpress/tests/qa284b-remote.mjs
+          php wordpress/tests/qa284b-filesystem.php
           php -l wordpress/lirep/includes/fleet-support.php
           node admin/tests/qa248-exclusive-views.mjs
           node admin/tests/qa232-detail.mjs
