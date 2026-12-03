@@ -11,9 +11,9 @@ new vm.Script(material);new vm.Script(qr);
 const module=support.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
 assert.ok(module);
 new vm.Script(module.replace(/^\s*import[^\n]+\n/,''));
-assert.match(plugin,/Version: 1\.7\.17-RC1/);
+assert.match(plugin,/Version: 1\.7\.17/);
 assert.match(plugin,/includes\/fleet-support\.php/);
-assert.match(readme,/Stable tag: 1\.7\.17-RC1/);
+assert.match(readme,/Stable tag: 1\.7\.17/);
 for(const needle of [
  /id="materialsBox" hidden/,/id="remoteBox" hidden/,
  /qrcodegen\.min\.js/,/fleet-materials\.js/,
