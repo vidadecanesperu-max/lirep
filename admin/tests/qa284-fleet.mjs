@@ -17,7 +17,7 @@ assert.match(readme,/Stable tag: 1\.7\.17-RC1/);
 for(const needle of [
  /id="materialsBox" hidden/,/id="remoteBox" hidden/,
  /qrcodegen\.min\.js/,/fleet-materials\.js/,
- /window\.lirepFleetMaterials/,/data-material-download/,
+ /window\.lirepFleetMaterials/,/dataset\.materialDownload/,
  /qr-png/,/qr-svg/,/poster-png/,/poster-pdf/,
  /lirep-fleet-qa284/,/event\.source!==remoteState\.popup/,
  /event\.data\.prefix!==remoteState\.prefix/,
