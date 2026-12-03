@@ -31,6 +31,9 @@ jobs:
           node admin/tests/qa249-closure-appeals.mjs
           node admin/tests/qa257-safe-onboarding.mjs
           node admin/tests/qa283-superadmin.mjs
+          node admin/tests/qa284-fleet.mjs
+          test -s admin/assets/fleet-materials.js
+          test -s admin/assets/qrcodegen.min.js
           test -s admin/soporte.html
           grep -q 'signInWithOtp' admin/index.html
           grep -q 'lirep_admin_my_organizations' admin/index.html
