@@ -37,3 +37,27 @@
 Resultado consolidado: **5 dominios** con LIREP 1.7.16 activo y evidencia de presentación pública: DGT Perú, El Centro de Las Crucetas, EQUBO, 360 InSol y Vida de Canes. Esta evidencia no demuestra procesamiento de una nueva reclamación ni envío de respuestas y **no obliga a repetir ese QA**. No afirmar que `/libro-de-reclamaciones-virtual/` o alguna página heredada haya sido eliminada: el usuario mostró la página correcta `/libro-de-reclamaciones/`.
 
 Los restantes `energesmoto.com`, `punkayenglish.com` y `www.casahermasiepaget.com` no se han actualizado ni verificado aquí. La conciliación documental no modifica plugins ni bases de datos.
+
+## QA282 — Cierre visual de distribución 8/8 (2026-12-03)
+
+**Evidencia:** seis capturas aportadas por el usuario, dos por cada dominio pendiente: panel WordPress Ajustes > LIREP mostrando versión `1.7.16`, estado Activo, prefijo, dominio y QR institucional, más página pública de reclamaciones mostrando formulario integrado con empresa correcta.
+
+| Dominio | Prefijo visible | URL del formulario público mostrada | Resultado |
+|---|---|---|---|
+| `www.casahermasiepaget.com` | `B3556EC5` | `https://casahermasiepaget.com/libro-de-reclamaciones/` (vista en navegador sin `www`) | **PASS visual** |
+| `energesmoto.com` | `9DC4C4F0` | `https://energesmoto.com/libro-de-reclamaciones/` | **PASS visual** |
+| `punkayenglish.com` | `E6470441` | `https://punkayenglish.com/libro-de-reclamaciones/` | **PASS visual** |
+
+**Consolidación:** 8/8 sitios con LIREP WordPress **1.7.16 ACTIVO** y evidencia visual del formulario público:
+1. `dgtperu.com` — `12DC9FF2`
+2. `elcentrodelascrucetas.com` — identificador conservado, no extraído de captura
+3. `equbo.com.pe` — `B3B92B13`
+4. `360insol.com` — `A0AF80BB`
+5. `vidadecanes.pe` — `VIDACANE`
+6. `www.casahermasiepaget.com` — `B3556EC5`
+7. `energesmoto.com` — `9DC4C4F0`
+8. `punkayenglish.com` — `E6470441`
+
+**Alcance preciso:** QA282 certifica distribución/versionado, vinculación visible, formulario y QR/aviso visibles en WordPress. No certifica aquí envíos reales nuevos, entrega de correos oficiales, CAPTCHA ni ciclo completo de reclamación. Se preserva evidencia QA anterior y no se repiten pruebas aprobadas.
+
+**Decisión:** CIERRE VISUAL DE DISTRIBUCIÓN 8/8 — PASS. No se realizaron modificaciones de código, WordPress, Worker, Supabase, archivos QR, reclamaciones ni páginas al redactar esta acta. Los apartados anteriores sobre «pendientes» quedan históricamente superados por QA281 y QA282.
