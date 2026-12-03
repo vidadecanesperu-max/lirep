@@ -6,10 +6,10 @@ $base=sys_get_temp_dir().'/lirep-qa284b-'.bin2hex(random_bytes(5));
 @mkdir($base.'/wp-content/plugins/lirep',0770,true);
 file_put_contents($base.'/wp-admin/includes/file.php','<?php');
 file_put_contents($base.'/wp-admin/includes/plugin.php','<?php');
-file_put_contents($base.'/wp-content/plugins/lirep/lirep.php',"<?php\n/*\nVersion: 1.7.17-RC1\n*/\n");
+file_put_contents($base.'/wp-content/plugins/lirep/lirep.php',"<?php\n/*\nVersion: 1.7.17\n*/\n");
 define('ABSPATH',$base.'/');
 define('WP_PLUGIN_DIR',$base.'/wp-content/plugins');
-define('LIREP_VERSION','1.7.17-RC1');
+define('LIREP_VERSION','1.7.17');
 define('HOUR_IN_SECONDS',3600);
 class WP_Error { private $m;public function __construct($code,$message){$this->m=$message;}public function get_error_message(){return $this->m;} }
 class SentJson extends Exception { public $ok; public $payload;public $status;public function __construct($ok,$payload,$status){$this->ok=$ok;$this->payload=$payload;$this->status=$status;} }
@@ -64,7 +64,7 @@ try {
   file_put_contents(WP_PLUGIN_DIR.'/lirep/lirep.php',"<?php\n/* Version: 9.9.9 */");
   $GLOBALS['options']['lirep_company_name']='Tampered QA';
   $r=response('lirep_fleet_rollback');
-  qa($r->ok && $r->payload['version']==='1.7.17-RC1','Rollback restored plugin version');
+  qa($r->ok && $r->payload['version']==='1.7.17','Rollback restored plugin version');
   qa(get_option('lirep_company_name')==='Empresa QA','Rollback restored selected options');
   $GLOBALS['options']['lirep_public_prefix']='WRONG999';
   $r=response('lirep_fleet_rollback');qa(!$r->ok && $r->status===409,'Cross-tenant rollback denied');
