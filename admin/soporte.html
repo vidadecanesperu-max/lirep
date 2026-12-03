@@ -104,7 +104,7 @@ $('exportInventory').addEventListener('click',()=>{
  downloadBlob(new Blob([JSON.stringify(body,null,2)],{type:'application/json'}),'lirep-inventario-'+new Date().toISOString().slice(0,10)+'.json');
 });
 let remoteState=null;
-const normalizeHost=h=>String(h||'').toLowerCase().replace(/^www\\./,'');
+const normalizeHost=h=>String(h||'').toLowerCase().replace(/^www\./,'');
 function remoteCommand(action,version){
  if(!remoteState||remoteState.popup.closed){setText('remoteStatus','Ventana WordPress cerrada. Vuelve a abrir Soporte remoto.');return}
  if(action!=='status'&&!window.confirm('Ejecutar '+action+' únicamente en '+remoteState.host+'?'))return;
@@ -140,7 +140,7 @@ $('remoteUpdate').addEventListener('click',()=>{
  if(!remoteState?.version)return setText('remoteStatus','Verifica primero la versión WordPress.');
  // Version is validated independently against the official Release by the site agent.
  const version=prompt('Versión oficial exacta a instalar en '+remoteState.host+' (el agente validará GitHub):');
- if(version&&!/^\\d+\\.\\d+\\.\\d+$/.test(version))return alert('Versión no válida.');
+ if(version&&!/^\d+\.\d+\.\d+$/.test(version))return alert('Versión no válida.');
  if(version)remoteCommand('upgrade',version);
 });
 $('remoteRollback').addEventListener('click',()=>remoteCommand('rollback'));
