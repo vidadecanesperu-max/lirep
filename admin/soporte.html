@@ -17,6 +17,12 @@
     <p id="inventoryStatus" class="muted" role="status"></p>
     <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Dominio y prefijo</th><th>Estado</th><th>Accesos</th><th>Soporte WordPress</th><th>Administrar</th></tr></thead><tbody id="list"></tbody></table></div>
   </section>
+  <section class="panel" id="remoteConsentPanel" hidden>
+    <div class="top"><div><h2 id="remoteConsentTitle">Remote Manager · autorización del cliente</h2><p class="muted">Vinculación sin contraseñas: código temporal de 15 minutos, ingresado por un administrador en Ajustes → LIREP Remote Manager.</p></div><button type="button" class="secondary" id="remoteConsentClose">Cerrar</button></div>
+    <p id="remoteConsentStatus" role="status"></p>
+    <div id="remoteConsentActions" class="links"></div>
+    <div id="remoteConsentCode" hidden><p><strong>Código de vinculación (solo una vez):</strong></p><input id="remotePairCode" readonly style="max-width:100%;width:640px;font-family:monospace"><button type="button" id="remotePairCopy" class="secondary">Copiar código</button><p class="tiny">Comparte el código únicamente con el administrador del WordPress seleccionado. Caduca en 15 minutos y no es reutilizable. No es una contraseña de WordPress.</p></div>
+  </section>
   <section class="panel" id="materialsBox" hidden>
     <div class="top"><div><h2 id="materialTitle">Centro de materiales</h2><p class="muted">QR y aviso institucional para el dominio seleccionado. Se generan localmente en tu navegador; ningún dato se remite a un proveedor externo.</p></div><button id="materialClose" class="secondary" type="button">Cerrar</button></div>
     <div id="materialsHost"></div>
@@ -38,7 +44,7 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const db=createClient('https://hiidqmrgrioidvemixfe.supabase.co','sb_publishable_j85TVkmeDJ3Qn31Ueyp0-g_t03SWOwW',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-let inventory=[];
+let inventory=[];let consentLinks=[];let consentTarget=null;
 const setText=(id,value)=>{$(id).textContent=String(value??'')};
 const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=String(txt);return n};
 async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
@@ -59,6 +65,10 @@ function render(){
   if(host){links.append(anchor('Plugin WordPress','https://'+host+'/wp-admin/options-general.php?page=lirep'));links.append(el('div'));links.append(anchor('Formulario público','https://'+host+'/libro-de-reclamaciones/'));links.append(el('div'));links.append(anchor('Plugins instalados','https://'+host+'/wp-admin/plugins.php'))}else links.textContent='Sin dominio activo';
   const btn=el('button','Usuarios');btn.className='secondary';btn.type='button';btn.addEventListener('click',()=>{$('company').value=o.id;loadMembers().catch(reportMemberError);$('company').scrollIntoView({behavior:'smooth',block:'center'})});actions.append(btn);
   if(host){
+    const consent=el('button','Remote Manager');
+    consent.type='button';consent.className='secondary';consent.style.margin='5px 0';
+    consent.addEventListener('click',()=>showConsent(o,host));
+    actions.append(el('div'));actions.append(consent);
     const mat=el('button','Materiales');mat.type='button';mat.className='secondary';mat.style.margin='5px 0';mat.addEventListener('click',()=>showMaterial(o,host));actions.append(el('div'));actions.append(mat);
     const remote=el('button','Soporte remoto');remote.type='button';remote.className='secondary';remote.addEventListener('click',()=>openRemote(o,host));actions.append(el('div'));actions.append(remote);
   }
@@ -72,7 +82,12 @@ function populate(){
  if(inventory.some(o=>o.id===prior))$('company').value=prior;
  render();
 }
-async function refresh(){const data=await rpc('lirep_owner_support_inventory');if(!Array.isArray(data))throw new Error('Inventario inválido');inventory=data;populate()}
+async function refresh(){
+ const [data,links]=await Promise.all([rpc('lirep_owner_support_inventory'),rpc('lirep_remote_owner_inventory')]);
+ if(!Array.isArray(data)||!Array.isArray(links))throw new Error('Inventario inválido');
+ inventory=data;consentLinks=links;populate();
+ if(consentTarget)showConsent(consentTarget.org,consentTarget.host,false);
+}
 async function loadMembers(){
  const org=$('company').value;if(!org)return;
  const data=await rpc('lirep_admin_owner_memberships',{p_organization_id:org});
@@ -81,6 +96,48 @@ async function loadMembers(){
  setText('membersStatus',(data||[]).length+' usuarios asociados a la empresa.');
 }
 function reportMemberError(err){setText('membersStatus','No se pudo completar: '+(err?.message||'Error'))}
+function showConsent(org,host,scroll=true){
+ consentTarget={org,host};$('remoteConsentPanel').hidden=false;
+ $('remoteConsentCode').hidden=true;$('remotePairCode').value='';
+ const link=consentLinks.find(x=>x.organization_id===org.id&&x.hostname.toLowerCase()===host.toLowerCase());
+ setText('remoteConsentTitle','Remote Manager · '+(org.trade_name||org.name));
+ const state=!link?'Sin vincular':link.enabled?'Autorizado por el WordPress del cliente':'Autorización revocada';
+ const seen=link?.last_seen_at?' · última comunicación '+new Date(link.last_seen_at).toLocaleString():'';
+ setText('remoteConsentStatus',state+(link?.version?' · LIREP '+link.version:'')+seen);
+ const area=$('remoteConsentActions');area.replaceChildren();
+ if(!link||!link.enabled){
+  const btn=el('button','Generar código de autorización');btn.type='button';
+  btn.addEventListener('click',async()=>{
+   btn.disabled=true;
+   try{
+    const result=await rpc('lirep_remote_owner_pair',{p_organization_id:org.id,p_hostname:host});
+    if(!/^[a-f0-9]{64}$/.test(result.code))throw Error('Código inválido.');
+    $('remotePairCode').value=result.code;$('remoteConsentCode').hidden=false;
+    setText('remoteConsentStatus','Código generado para '+result.hostname+' · válido 15 minutos. Solicita al cliente que lo ingrese en su propio WordPress.');
+   }catch(e){setText('remoteConsentStatus','No se pudo crear autorización: '+e.message)}
+   finally{btn.disabled=false}
+  });area.append(btn);
+ }
+ if(link?.enabled){
+  const btn=el('button','Revocar soporte');btn.className='secondary';btn.type='button';
+  btn.addEventListener('click',async()=>{
+   if(!window.confirm('Revocar de inmediato el acceso remoto de '+host+'?'))return;
+   btn.disabled=true;
+   try{await rpc('lirep_remote_owner_revoke',{p_organization_id:org.id,p_hostname:host});await refresh()}
+   catch(e){setText('remoteConsentStatus','No se pudo revocar: '+e.message);btn.disabled=false}
+  });area.append(btn);
+ }
+ const wpLink=anchor('Abrir autorización en WordPress','https://'+host+'/wp-admin/options-general.php?page=lirep-remote-manager');
+ area.append(wpLink);
+ if(scroll)$('remoteConsentPanel').scrollIntoView({block:'start',behavior:'smooth'});
+}
+$('remoteConsentClose').addEventListener('click',()=>{$('remoteConsentPanel').hidden=true;consentTarget=null});
+$('remotePairCopy').addEventListener('click',async()=>{
+ const field=$('remotePairCode');field.select();
+ try{await navigator.clipboard.writeText(field.value);setText('remoteConsentStatus','Código copiado. Válido durante 15 minutos.')}
+ catch{setText('remoteConsentStatus','Selecciona el campo para copiarlo manualmente.')}
+});
+
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 function showMaterial(o,host){
   if(!safeHostname(host)||!window.lirepFleetMaterials||typeof qrcodegen==='undefined'){alert('No se pudieron cargar los generadores locales.');return}

@@ -3,7 +3,7 @@ Contributors: vidadecanesperu-max
 Tags: libro de reclamaciones, peru, reclamos, elementor, shortcode
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.7.17
+Stable tag: 1.7.18-RC1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,9 @@ El plugin no almacena datos personales ni reclamaciones en WordPress. Se conecta
 5. Comprobar la apertura del formulario, Turnstile, registro y constancia con el servicio LIREP habilitado.
 
 == Security ==
+- Remote Manager QA286: vinculacion voluntaria, revocable por el cliente, credencial especifica por dominio en WordPress, nunca un usuario administrador compartido.
+- El canal QA286 solo informa version y conexion; NO ejecuta escrituras remotas ni accede a la base de datos WordPress.
+
 - No se almacenan secretos ni se expone una API de escritura en WordPress.
 - El identificador no puede alterarse con atributos del shortcode.
 - La URL de producción está fijada y el Worker QA es independiente.

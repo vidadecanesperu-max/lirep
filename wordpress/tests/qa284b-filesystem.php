@@ -4,6 +4,8 @@ error_reporting(E_ALL);
 $base=sys_get_temp_dir().'/lirep-qa284b-'.bin2hex(random_bytes(5));
 @mkdir($base.'/wp-admin/includes',0770,true);
 @mkdir($base.'/wp-content/plugins/lirep',0770,true);
+@mkdir($base.'/wp-content/plugins/lirep/includes',0770,true);
+copy(__DIR__.'/../lirep/includes/fleet-support.php',$base.'/wp-content/plugins/lirep/includes/fleet-support.php');
 file_put_contents($base.'/wp-admin/includes/file.php','<?php');
 file_put_contents($base.'/wp-admin/includes/plugin.php','<?php');
 file_put_contents($base.'/wp-admin/includes/class-wp-upgrader.php','<?php');
@@ -62,7 +64,7 @@ $GLOBALS['options']=[
  'lirep_company_admin_email'=>'qa@example.com','lirep_auto_security_updates'=>'0'
 ];
 $GLOBALS['transients']=[];
-require __DIR__.'/../lirep/includes/fleet-support.php';
+require $base.'/wp-content/plugins/lirep/includes/fleet-support.php';
 function qa($ok,$description){if(!$ok)throw new Exception('FAIL: '.$description);echo "PASS | $description\n";}
 function response($fn){try{$fn();throw new Exception('No WP JSON response');}catch(SentJson $e){return $e;}finally{delete_option('lirep_fleet_operation_lock');}}
 try {
@@ -88,7 +90,7 @@ try {
   file_put_contents(WP_PLUGIN_DIR.'/lirep/lirep.php',"<?php\n/* Version: 9.9.9 */");
   $GLOBALS['options']['lirep_company_name']='Tampered QA';
   $r=response('lirep_fleet_rollback');
-  qa($r->ok && $r->payload['version']==='1.7.17','Rollback restored plugin version');
+  qa($r->ok && ($r->payload['version']??'')==='1.7.17','Rollback restored plugin version');
   qa(get_option('lirep_company_name')==='Empresa QA','Rollback restored selected options');
   $GLOBALS['options']['lirep_public_prefix']='WRONG999';
   $r=response('lirep_fleet_rollback');qa(!$r->ok && $r->status===409,'Cross-tenant rollback denied');
