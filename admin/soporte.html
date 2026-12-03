@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIREP · Consola SuperAdmin</title>
+<style>
+:root{font:15px system-ui,-apple-system,"Segoe UI",sans-serif;background:#f5f7fb;color:#142641}*{box-sizing:border-box}body{margin:0}header{background:#142842;color:#fff;padding:18px max(22px,calc((100vw - 1330px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}a{color:#1e5b9c}header a{color:#fff}main{max-width:1360px;margin:30px auto;padding:0 20px}.muted{color:#596a81}.tiny{font-size:12px}.panel{background:#fff;border:1px solid #dbe4ed;border-radius:15px;padding:24px;margin:0 0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.stat{background:#f0f5fb;padding:18px;border-radius:12px}.stat strong{font-size:26px;display:block}.filters{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.filters input{flex:1;min-width:200px}.filters select{min-width:180px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:800px}th,td{text-align:left;padding:12px;border-bottom:1px solid #e6ecf3;vertical-align:top}th{font-size:12px;color:#50627a}button,.btn{display:inline-block;padding:10px 13px;border:1px solid #213e63;background:#182e4b;color:white;border-radius:8px;text-decoration:none;font:inherit;cursor:pointer}button.secondary,.btn.secondary{background:#fff;color:#142842;border-color:#cbd5e1}button:disabled{opacity:.5;cursor:not-allowed}input,select{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;max-width:100%}.links{display:flex;flex-wrap:wrap;gap:8px}.links a{font-size:12px}label{display:block;margin:9px 0}label input,label select{display:block;margin-top:5px;width:100%}.status{border:1px solid #cbd5e1;border-radius:9px;padding:12px;margin:12px 0;background:#f7fafc}#deny{border-left:4px solid #bd2744}.hide,[hidden]{display:none!important}h1,h2{margin:0 0 10px}h1{font-size:26px}h2{font-size:19px}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.pill{font-size:11px;padding:5px 8px;border-radius:30px;background:#e7f5ed;color:#14613b}.warning{color:#8c4c04}.form-row{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.help{padding:14px;border-left:3px solid #8399b4;background:#f3f6fa}footer{text-align:center;color:#65748a;font-size:12px;padding:26px}@media(max-width:840px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}header{padding:16px 20px}.panel{padding:16px}}@media(max-width:520px){.stats,.form-row{grid-template-columns:1fr}table{min-width:690px}}
+</style></head><body>
+<header><div><strong>360 Integral Solutions · LIREP</strong><div class="tiny">Consola SuperAdmin · gestión de instalaciones y soporte</div></div><a href="/?public_prefix=" id="back">Volver al panel de reclamaciones</a></header>
+<main>
+<section id="checking" class="panel" role="status">Validando permisos de propietario de plataforma…</section>
+<section id="deny" class="panel" hidden><h2>Acceso restringido</h2><p id="denyMessage">Esta sección requiere una sesión válida con el rol de propietario global de LIREP.</p><a href="/">Acceder al panel de LIREP</a></section>
+<div id="app" hidden>
+  <section class="panel">
+    <div class="top"><div><div class="tiny muted">CONSOLa DE SERVICIO · QA283</div><h1>Empresas y dominios</h1><div id="identity" class="muted"></div></div><div class="links"><button type="button" id="refresh">Actualizar inventario</button><a class="btn secondary" href="https://github.com/vidadecanesperu-max/lirep/releases/tag/lirep-wp-v1.7.16" target="_blank" rel="noopener noreferrer">Versión oficial 1.7.16</a></div></div>
+    <div class="stats"><div class="stat"><strong id="countCompanies">—</strong><span>Organizaciones</span></div><div class="stat"><strong id="countDomains">—</strong><span>Dominios vinculados</span></div><div class="stat"><strong id="countActive">—</strong><span>Organizaciones activas</span></div><div class="stat"><strong id="countMembers">—</strong><span>Accesos empresariales activos</span></div></div>
+    <div class="help">El inventario se obtiene de LIREP en tiempo real. <strong>La versión WordPress de cada dominio no se detecta desde la base de datos</strong>; confirma su versión en el enlace «Plugin WordPress». La publicación oficial de GitHub no instala plugins automáticamente.</div>
+    <div class="filters"><input id="search" type="search" placeholder="Buscar empresa, dominio o prefijo" aria-label="Buscar empresas"><select id="filter"><option value="all">Todas las empresas</option><option value="active">Solo activas</option><option value="inactive">Solo inactivas</option></select></div>
+    <p id="inventoryStatus" class="muted" role="status"></p>
+    <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Dominio y prefijo</th><th>Estado</th><th>Accesos</th><th>Soporte WordPress</th><th>Administrar</th></tr></thead><tbody id="list"></tbody></table></div>
+  </section>
+  <div class="grid">
+    <section class="panel"><h2>Usuarios y permisos por empresa</h2><p class="muted">Consulta de usuarios autorizados y gestión de roles mediante las funciones protegidas de LIREP. Cada cambio queda en la auditoría existente.</p><label>Empresa<select id="company"></select></label><button class="secondary" id="getMembers" type="button">Consultar usuarios</button><div class="table-wrap"><table style="min-width:480px"><thead><tr><th>Correo</th><th>Rol</th><th>Estado</th></tr></thead><tbody id="members"></tbody></table></div><form id="membershipForm"><div class="form-row"><label>Correo confirmado<input id="memberEmail" type="email" required placeholder="administrador@empresa.com"></label><label>Rol<select id="memberRole"><option value="viewer">Consulta</option><option value="operator">Operador</option><option value="company_admin">Administrador empresarial</option></select></label></div><label><input id="memberActive" type="checkbox" checked style="width:auto"> Mantener acceso activo</label><button type="submit">Guardar acceso empresarial</button><p class="tiny muted">Esta acción no crea usuarios ni elude la confirmación de correo. Requiere confirmación antes de modificar permisos.</p></form><p id="membersStatus" role="status"></p></section>
+    <section class="panel"><h2>Soporte y materiales</h2><p class="muted">Herramientas disponibles por dominio, sin credenciales compartidas ni operaciones silenciosas.</p><p><strong>Instalaciones y actualizaciones:</strong> abre «Plugin WordPress» desde la fila del dominio; se requieren permisos de administración de ese sitio y un respaldo recuperable. <a href="https://github.com/vidadecanesperu-max/lirep/releases/tag/lirep-wp-v1.7.16" target="_blank" rel="noopener noreferrer">ZIP oficial, SHA-256 y versiones.</a></p><p><strong>Avisos y códigos QR:</strong> en WordPress → Ajustes → LIREP encontrarás el aviso A4, QR y su destino oficial para cada empresa; no se generan QR para un dominio ajeno.</p><p><strong>Expedientes y respuestas:</strong> utiliza el panel administrativo habitual seleccionando la empresa. La gestión de reclamaciones conserva sus autorizaciones y auditoría.</p><p class="warning">Las versiones, actualizaciones remotas, activación/desactivación y copias de seguridad no se realizan desde esta pantalla hasta conectar y autorizar individualmente cada sitio WordPress. No se muestran como operaciones completadas.</p></section>
+  </div>
+</div>
+</main><footer>© 2026 LIREP · Powered by 360 Integral Solutions</footer>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const db=createClient('https://hiidqmrgrioidvemixfe.supabase.co','sb_publishable_j85TVkmeDJ3Qn31Ueyp0-g_t03SWOwW',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+let inventory=[];
+const setText=(id,value)=>{$(id).textContent=String(value??'')};
+const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=String(txt);return n};
+async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
+function safeHostname(host){const s=String(host||'').toLowerCase().trim();return /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s)&&!s.includes('..')?s:null}
+function anchor(text,url){const a=el('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function render(){
+ const search=$('search').value.trim().toLowerCase(),filter=$('filter').value;
+ const rows=inventory.filter(o=>(filter==='all'||(filter==='active')===!!o.active)&&[o.name,o.trade_name,o.prefix,...(o.domains||[]).map(d=>d.hostname)].some(s=>String(s||'').toLowerCase().includes(search)));
+ $('list').replaceChildren();
+ for(const o of rows){
+  const tr=el('tr'),name=el('td'),domains=el('td'),status=el('td'),members=el('td'),links=el('td'),actions=el('td');
+  name.append(el('strong',o.name||'—'));name.append(el('div',o.trade_name||''));
+  domains.append(el('div','Prefijo: '+(o.prefix||'—')));
+  for(const d of o.domains||[])domains.append(el('div',d.hostname+(d.active?'':' (inactivo)')));
+  const badge=el('span',o.active?'Activa':'Inactiva');badge.className='pill';status.append(badge);
+  members.textContent=String(o.members_count||0);
+  const host=(o.domains||[]).find(d=>d.active&&safeHostname(d.hostname))?.hostname;
+  if(host){links.append(anchor('Plugin WordPress','https://'+host+'/wp-admin/options-general.php?page=lirep'));links.append(el('div'));links.append(anchor('Formulario público','https://'+host+'/libro-de-reclamaciones/'));links.append(el('div'));links.append(anchor('Plugins instalados','https://'+host+'/wp-admin/plugins.php'))}else links.textContent='Sin dominio activo';
+  const btn=el('button','Usuarios');btn.className='secondary';btn.type='button';btn.addEventListener('click',()=>{$('company').value=o.id;loadMembers().catch(reportMemberError);$('company').scrollIntoView({behavior:'smooth',block:'center'})});actions.append(btn);
+  for(const td of [name,domains,status,members,links,actions])tr.append(td);$('list').append(tr);
+ }
+ setText('inventoryStatus',rows.length+' organizaciones mostradas · inventario de LIREP, no diagnóstico WordPress.');
+}
+function populate(){
+ setText('countCompanies',inventory.length);setText('countDomains',inventory.reduce((n,o)=>n+(o.domains||[]).filter(d=>d.active).length,0));setText('countActive',inventory.filter(o=>o.active).length);setText('countMembers',inventory.reduce((n,o)=>n+Number(o.members_count||0),0));
+ const prior=$('company').value;$('company').replaceChildren(...inventory.map(o=>{const option=el('option',o.name);option.value=o.id;return option}));
+ if(inventory.some(o=>o.id===prior))$('company').value=prior;
+ render();
+}
+async function refresh(){const data=await rpc('lirep_owner_support_inventory');if(!Array.isArray(data))throw new Error('Inventario inválido');inventory=data;populate()}
+async function loadMembers(){
+ const org=$('company').value;if(!org)return;
+ const data=await rpc('lirep_admin_owner_memberships',{p_organization_id:org});
+ $('members').replaceChildren();
+ for(const m of data||[]){const row=el('tr');for(const cell of [m.email,m.role,m.active?'Activo':'Inactivo'])row.append(el('td',cell));$('members').append(row)}
+ setText('membersStatus',(data||[]).length+' usuarios asociados a la empresa.');
+}
+function reportMemberError(err){setText('membersStatus','No se pudo completar: '+(err?.message||'Error'))}
+$('search').addEventListener('input',render);$('filter').addEventListener('change',render);
+$('refresh').addEventListener('click',()=>refresh().catch(e=>setText('inventoryStatus',e.message)));
+$('getMembers').addEventListener('click',()=>loadMembers().catch(reportMemberError));
+$('company').addEventListener('change',()=>{$('members').replaceChildren();setText('membersStatus','Selecciona Consultar usuarios')});
+$('membershipForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const org=$('company').value,company=inventory.find(o=>o.id===org),email=$('memberEmail').value.trim().toLowerCase(),role=$('memberRole').value,active=$('memberActive').checked;
+ if(!org||!company||!email||!['viewer','operator','company_admin'].includes(role))return;
+ if(!window.confirm('Modificar permisos en '+company.name+' para '+email+' (rol: '+role+', activo: '+active+')?'))return;
+ const button=event.submitter;button.disabled=true;
+ try{await rpc('lirep_admin_owner_set_membership',{p_organization_id:org,p_user_email:email,p_role:role,p_active:active});setText('membersStatus','Permiso actualizado y auditado.');await loadMembers();await refresh()}
+ catch(err){reportMemberError(err)}finally{button.disabled=false}
+});
+async function init(){
+ try{
+  const {data:{session},error}=await db.auth.getSession();if(error||!session)throw Error('Inicia sesión en el panel administrativo antes de entrar a Soporte.');
+  const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user?.id)throw Error('Sesión no válida.');
+  if(await rpc('lirep_admin_is_owner')!==true)throw Error('Tu cuenta no tiene permisos SuperAdmin en LIREP. Comprueba que ingresaste con el correo autorizado.');
+  setText('identity',user.email+' · propietario global');
+  await refresh();$('checking').hidden=true;$('app').hidden=false;
+ }catch(err){$('checking').hidden=true;$('deny').hidden=false;setText('denyMessage',err.message)}
+}
+init();
+</script></body></html>
