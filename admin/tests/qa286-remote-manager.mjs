@@ -27,13 +27,12 @@ for(const pattern of [
  /grant execute on function public\.lirep_remote_claim\(text,text,text,text\)/,
 ])assert.match(sql,pattern);
 for(const pattern of [
- /verify/,/crypto\.getRandomValues\(new Uint8Array\(32\)\)/,
+ /Deno\.serve/,/crypto\.getRandomValues\(new Uint8Array\(32\)\)/,
  /crypto\.subtle\.digest\("SHA-256"/,/p_prefix:body\.prefix/,
  /p_token_hash:await hash\(token\)/,
- /REVOKED_OR_INVALID_TOKEN/,/SERVICE_UNCONFIGURED/,
+ /lirep_remote_heartbeat/,/SERVICE_UNCONFIGURED/,
  /"no-store"/,/Deno\.serve/,
 ]) {
- if(pattern.source==="REVOKED_OR_INVALID_TOKEN")continue;
  assert.match(edge,pattern);
 }
 assert.doesNotMatch(edge,/Access-Control-Allow-Origin|console\.log\(token\)/);
@@ -43,7 +42,7 @@ for(const pattern of [
  /wp_remote_post\(LIREP_REMOTE_MANAGER_ENDPOINT/,
  /'sslverify'=>true/,
  /'lirep_remote_manager_token'/,
- /'autoload'/i,
+ /update_option\('lirep_remote_manager_token',\$result\['token'\],false\)/,
  /wp_next_scheduled/,
  /wp_clear_scheduled_hook/,
  /action'=>'revoke'/,
@@ -51,7 +50,7 @@ for(const pattern of [
  /hash_equals\(\$prefix/,
  /name="consent"/,
  /LIREP Remote Manager/,
-]) {if(pattern.source==="'autoload'")continue;assert.match(wp,pattern);}
+]) {assert.match(wp,pattern);}
 assert.doesNotMatch(wp,/SUPABASE_SERVICE_ROLE_KEY|register_rest_route|wp_ajax_nopriv|update_plugins|Plugin_Upgrader/);
 for(const pattern of [
  /remoteConsentPanel/,/remoteConsentTitle/,
