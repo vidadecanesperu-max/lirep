@@ -48,7 +48,7 @@ function lirep_remote_manager_admin_post() {
         $code=isset($_POST['pair_code'])?strtolower(trim(sanitize_text_field(wp_unslash($_POST['pair_code'])))):'';
         if (!preg_match('/^[a-f0-9]{64}$/D',$code))wp_die('Codigo de vinculacion invalido.');
         if ('1'!==(string)($_POST['consent']??''))wp_die('El administrador no autorizo el soporte remoto.');
-        $result=lirep_remote_request(array('action'=>'pair','hostname'=>$host,'code'=>$code));
+        $result=lirep_remote_request(array('action'=>'pair','hostname'=>$host,'prefix'=>$prefix,'code'=>$code));
         if (is_wp_error($result)) {
             wp_die(esc_html($result->get_error_message()),'LIREP',array('response'=>400));
         }
