@@ -22,6 +22,8 @@ function check_ajax_referer(){return $GLOBALS['authorized'];}
 function get_current_user_id(){return 101;}
 function get_option($k,$d=null){return $GLOBALS['options'][$k]??$d;}
 function update_option($k,$v,$a=false){$GLOBALS['options'][$k]=$v;return true;}
+function add_option($k,$v,$deprecated='',$autoload=false){if(array_key_exists($k,$GLOBALS['options']))return false;$GLOBALS['options'][$k]=$v;return true;}
+function delete_option($k){unset($GLOBALS['options'][$k]);return true;}
 function get_transient($k){return $GLOBALS['transients'][$k]??false;}
 function set_transient($k,$v,$ttl){$GLOBALS['transients'][$k]=$v;return true;}
 function wp_json_encode($v){return json_encode($v);}
@@ -46,7 +48,7 @@ $GLOBALS['options']=[
 $GLOBALS['transients']=[];
 require __DIR__.'/../lirep/includes/fleet-support.php';
 function qa($ok,$description){if(!$ok)throw new Exception('FAIL: '.$description);echo "PASS | $description\n";}
-function response($fn){try{$fn();throw new Exception('No WP JSON response');}catch(SentJson $e){return $e;}}
+function response($fn){try{$fn();throw new Exception('No WP JSON response');}catch(SentJson $e){return $e;}finally{delete_option('lirep_fleet_operation_lock');}}
 try {
   $GLOBALS['authorized']=false;
   $r=response('lirep_fleet_backup');qa(!$r->ok && $r->status===403,'Unauthenticated backup denied');
