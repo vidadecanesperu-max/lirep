@@ -6,6 +6,7 @@ $base=sys_get_temp_dir().'/lirep-qa284b-'.bin2hex(random_bytes(5));
 @mkdir($base.'/wp-content/plugins/lirep',0770,true);
 file_put_contents($base.'/wp-admin/includes/file.php','<?php');
 file_put_contents($base.'/wp-admin/includes/plugin.php','<?php');
+file_put_contents($base.'/wp-admin/includes/class-wp-upgrader.php','<?php');
 file_put_contents($base.'/wp-content/plugins/lirep/lirep.php',"<?php\n/*\nVersion: 1.7.17\n*/\n");
 define('ABSPATH',$base.'/');
 define('WP_PLUGIN_DIR',$base.'/wp-content/plugins');
