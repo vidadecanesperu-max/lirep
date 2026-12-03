@@ -10,12 +10,21 @@
 <section id="deny" class="panel" hidden><h2>Acceso restringido</h2><p id="denyMessage">Esta sección requiere una sesión válida con el rol de propietario global de LIREP.</p><a href="/">Acceder al panel de LIREP</a></section>
 <div id="app" hidden>
   <section class="panel">
-    <div class="top"><div><div class="tiny muted">CONSOLa DE SERVICIO · QA283</div><h1>Empresas y dominios</h1><div id="identity" class="muted"></div></div><div class="links"><button type="button" id="refresh">Actualizar inventario</button><a class="btn secondary" href="https://github.com/vidadecanesperu-max/lirep/releases/tag/lirep-wp-v1.7.16" target="_blank" rel="noopener noreferrer">Versión oficial 1.7.16</a></div></div>
+    <div class="top"><div><div class="tiny muted">CONSOLa DE SERVICIO · QA283</div><h1>Empresas y dominios</h1><div id="identity" class="muted"></div></div><div class="links"><button type="button" id="exportInventory" class="secondary">Exportar inventario JSON</button><button type="button" id="refresh">Actualizar inventario</button><a class="btn secondary" href="https://github.com/vidadecanesperu-max/lirep/releases/tag/lirep-wp-v1.7.16" target="_blank" rel="noopener noreferrer">Versión oficial 1.7.16</a></div></div>
     <div class="stats"><div class="stat"><strong id="countCompanies">—</strong><span>Organizaciones</span></div><div class="stat"><strong id="countDomains">—</strong><span>Dominios vinculados</span></div><div class="stat"><strong id="countActive">—</strong><span>Organizaciones activas</span></div><div class="stat"><strong id="countMembers">—</strong><span>Accesos empresariales activos</span></div></div>
     <div class="help">El inventario se obtiene de LIREP en tiempo real. <strong>La versión WordPress de cada dominio no se detecta desde la base de datos</strong>; confirma su versión en el enlace «Plugin WordPress». La publicación oficial de GitHub no instala plugins automáticamente.</div>
     <div class="filters"><input id="search" type="search" placeholder="Buscar empresa, dominio o prefijo" aria-label="Buscar empresas"><select id="filter"><option value="all">Todas las empresas</option><option value="active">Solo activas</option><option value="inactive">Solo inactivas</option></select></div>
     <p id="inventoryStatus" class="muted" role="status"></p>
     <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Dominio y prefijo</th><th>Estado</th><th>Accesos</th><th>Soporte WordPress</th><th>Administrar</th></tr></thead><tbody id="list"></tbody></table></div>
+  </section>
+  <section class="panel" id="materialsBox" hidden>
+    <div class="top"><div><h2 id="materialTitle">Centro de materiales</h2><p class="muted">QR y aviso institucional para el dominio seleccionado. Se generan localmente en tu navegador; ningún dato se remite a un proveedor externo.</p></div><button id="materialClose" class="secondary" type="button">Cerrar</button></div>
+    <div id="materialsHost"></div>
+  </section>
+  <section class="panel" id="remoteBox" hidden>
+    <div class="top"><div><h2 id="remoteTitle">Actualización remota por dominio</h2><p id="remoteStatus" role="status">Esperando autorización WordPress…</p></div><button id="remoteClose" type="button" class="secondary">Cerrar</button></div>
+    <p class="muted">Usa una ventana autenticada del WordPress elegido. El módulo remoto requiere el componente de soporte QA284 instalado en ese dominio; LIREP 1.7.16 no lo incorpora. Nunca se ejecuta una actualización sin confirmación y copia previa.</p>
+    <div class="links"><button id="remoteRefresh" class="secondary" type="button">Leer versión</button><button id="remoteBackup" class="secondary" type="button">Crear respaldo</button><button id="remoteUpdate" type="button">Respaldar y actualizar</button><button id="remoteRollback" class="secondary" type="button">Revertir copia</button><a id="remoteDownload" class="btn secondary" target="_blank" rel="noopener noreferrer" hidden>Descargar ZIP del respaldo</a></div>
   </section>
   <div class="grid">
     <section class="panel"><h2>Usuarios y permisos por empresa</h2><p class="muted">Consulta de usuarios autorizados y gestión de roles mediante las funciones protegidas de LIREP. Cada cambio queda en la auditoría existente.</p><label>Empresa<select id="company"></select></label><button class="secondary" id="getMembers" type="button">Consultar usuarios</button><div class="table-wrap"><table style="min-width:480px"><thead><tr><th>Correo</th><th>Rol</th><th>Estado</th></tr></thead><tbody id="members"></tbody></table></div><form id="membershipForm"><div class="form-row"><label>Correo confirmado<input id="memberEmail" type="email" required placeholder="administrador@empresa.com"></label><label>Rol<select id="memberRole"><option value="viewer">Consulta</option><option value="operator">Operador</option><option value="company_admin">Administrador empresarial</option></select></label></div><label><input id="memberActive" type="checkbox" checked style="width:auto"> Mantener acceso activo</label><button type="submit">Guardar acceso empresarial</button><p class="tiny muted">Esta acción no crea usuarios ni elude la confirmación de correo. Requiere confirmación antes de modificar permisos.</p></form><p id="membersStatus" role="status"></p></section>
@@ -23,6 +32,8 @@
   </div>
 </div>
 </main><footer>© 2026 LIREP · Powered by 360 Integral Solutions</footer>
+<script src="/assets/qrcodegen.min.js" defer></script>
+<script src="/assets/fleet-materials.js" defer></script>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const db=createClient('https://hiidqmrgrioidvemixfe.supabase.co','sb_publishable_j85TVkmeDJ3Qn31Ueyp0-g_t03SWOwW',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -47,6 +58,10 @@ function render(){
   const host=(o.domains||[]).find(d=>d.active&&safeHostname(d.hostname))?.hostname;
   if(host){links.append(anchor('Plugin WordPress','https://'+host+'/wp-admin/options-general.php?page=lirep'));links.append(el('div'));links.append(anchor('Formulario público','https://'+host+'/libro-de-reclamaciones/'));links.append(el('div'));links.append(anchor('Plugins instalados','https://'+host+'/wp-admin/plugins.php'))}else links.textContent='Sin dominio activo';
   const btn=el('button','Usuarios');btn.className='secondary';btn.type='button';btn.addEventListener('click',()=>{$('company').value=o.id;loadMembers().catch(reportMemberError);$('company').scrollIntoView({behavior:'smooth',block:'center'})});actions.append(btn);
+  if(host){
+    const mat=el('button','Materiales');mat.type='button';mat.className='secondary';mat.style.margin='5px 0';mat.addEventListener('click',()=>showMaterial(o,host));actions.append(el('div'));actions.append(mat);
+    const remote=el('button','Soporte remoto');remote.type='button';remote.className='secondary';remote.addEventListener('click',()=>openRemote(o,host));actions.append(el('div'));actions.append(remote);
+  }
   for(const td of [name,domains,status,members,links,actions])tr.append(td);$('list').append(tr);
  }
  setText('inventoryStatus',rows.length+' organizaciones mostradas · inventario de LIREP, no diagnóstico WordPress.');
@@ -66,6 +81,71 @@ async function loadMembers(){
  setText('membersStatus',(data||[]).length+' usuarios asociados a la empresa.');
 }
 function reportMemberError(err){setText('membersStatus','No se pudo completar: '+(err?.message||'Error'))}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+function showMaterial(o,host){
+  if(!safeHostname(host)||!window.lirepFleetMaterials||typeof qrcodegen==='undefined'){alert('No se pudieron cargar los generadores locales.');return}
+  const url='https://'+host+'/libro-de-reclamaciones/';
+  setText('materialTitle','Material institucional · '+(o.trade_name||o.name));
+  const root=el('section');root.id='lirep-material';root.dataset.publicUrl=url;root.dataset.company=o.trade_name||o.name;root.dataset.prefix=o.prefix;
+  const description=el('p','Destino oficial: '+url+' · Verifica el QR con un teléfono antes de exhibirlo.');
+  const status=el('p','Preparando material…');status.dataset.materialStatus='';
+  const preview=el('img');preview.dataset.materialPreview='';preview.hidden=true;preview.style.maxWidth='260px';preview.style.display='block';preview.style.margin='15px 0';
+  const actions=el('div');actions.className='links';
+  for(const [kind,title] of [['qr-png','QR PNG'],['qr-svg','QR SVG'],['poster-png','Aviso PNG'],['poster-pdf','Aviso A4 PDF']]){
+    const btn=el('button',title);btn.type='button';btn.dataset.materialDownload=kind;btn.disabled=true;actions.append(btn);
+  }
+  root.append(description,status,preview,actions);$('materialsHost').replaceChildren(root);
+  $('materialsBox').hidden=false;window.lirepFleetMaterials(root);$('materialsBox').scrollIntoView({block:'start',behavior:'smooth'});
+}
+$('materialClose').addEventListener('click',()=>{$('materialsBox').hidden=true;$('materialsHost').replaceChildren()});
+$('exportInventory').addEventListener('click',()=>{
+ const safe=inventory.map(o=>({empresa:o.name,comercial:o.trade_name,prefijo:o.prefix,activo:o.active,dominios:o.domains,accesos:Number(o.members_count||0)}));
+ const body={fuente:'LIREP QA284',tipo:'inventario de soporte, no respaldo WordPress',exportado:new Date().toISOString(),organizaciones:safe};
+ downloadBlob(new Blob([JSON.stringify(body,null,2)],{type:'application/json'}),'lirep-inventario-'+new Date().toISOString().slice(0,10)+'.json');
+});
+let remoteState=null;
+const normalizeHost=h=>String(h||'').toLowerCase().replace(/^www\\./,'');
+function remoteCommand(action,version){
+ if(!remoteState||remoteState.popup.closed){setText('remoteStatus','Ventana WordPress cerrada. Vuelve a abrir Soporte remoto.');return}
+ if(action!=='status'&&!window.confirm('Ejecutar '+action+' únicamente en '+remoteState.host+'?'))return;
+ remoteState.popup.postMessage({channel:'lirep-fleet-qa284',action,version},remoteState.origin);
+ setText('remoteStatus','Solicitud '+action+' enviada al WordPress de '+remoteState.host+'. Requiere su autorización.');
+}
+function openRemote(o,host){
+ const url='https://'+host+'/wp-admin/options-general.php?page=lirep-fleet';
+ const popup=window.open(url,'lirep-fleet-'+o.prefix,'width=900,height=720,noopener=no');
+ if(!popup){alert('El navegador bloqueó la ventana. Permite ventanas emergentes para esta consola.');return}
+ remoteState={org:o,host,prefix:o.prefix,popup,origin:new URL(url).origin,version:null};
+ setText('remoteTitle','Soporte remoto · '+(o.trade_name||o.name));setText('remoteStatus','Esperando conexión segura con '+host+'…');
+ $('remoteDownload').hidden=true;$('remoteBox').hidden=false;$('remoteBox').scrollIntoView({block:'start',behavior:'smooth'});
+}
+window.addEventListener('message',event=>{
+ if(!remoteState||!event.data||event.data.channel!=='lirep-fleet-qa284')return;
+ if(event.source!==remoteState.popup||normalizeHost(new URL(event.origin).hostname)!==normalizeHost(remoteState.host)||event.data.prefix!==remoteState.prefix)return;
+ remoteState.origin=event.origin;
+ const msg=event.data;
+ if(msg.type==='ready'){setText('remoteStatus','Conexión establecida. Verificando estado y permisos WordPress…');remoteCommand('status');return}
+ if(msg.type==='status'){remoteState.version=msg.data?.version;setText('remoteStatus','WordPress autorizado: '+msg.hostname+' · LIREP '+msg.data.version+' · Oficial '+(msg.data.release||'sin conexión')+(msg.data.update_available?' · actualización disponible':' · sin actualización posterior'));return}
+ if(msg.type==='result'){
+   setText('remoteStatus',msg.ok?msg.action+' completado en '+msg.hostname+' · '+(msg.data?.version||''):msg.action+' no completado: '+msg.error);
+   if(msg.ok&&msg.data?.download_url){
+     const link=$('remoteDownload');link.href=new URL(msg.data.download_url,event.origin).href;link.hidden=false;
+   }
+ }
+ if(msg.type==='error')setText('remoteStatus','Error de conexión: '+msg.error);
+});
+$('remoteRefresh').addEventListener('click',()=>remoteCommand('status'));
+$('remoteBackup').addEventListener('click',()=>remoteCommand('backup'));
+$('remoteUpdate').addEventListener('click',()=>{
+ if(!remoteState?.version)return setText('remoteStatus','Verifica primero la versión WordPress.');
+ // Version is validated independently against the official Release by the site agent.
+ const version=prompt('Versión oficial exacta a instalar en '+remoteState.host+' (el agente validará GitHub):');
+ if(version&&!/^\\d+\\.\\d+\\.\\d+$/.test(version))return alert('Versión no válida.');
+ if(version)remoteCommand('upgrade',version);
+});
+$('remoteRollback').addEventListener('click',()=>remoteCommand('rollback'));
+$('remoteClose').addEventListener('click',()=>{$('remoteBox').hidden=true});
+
 $('search').addEventListener('input',render);$('filter').addEventListener('change',render);
 $('refresh').addEventListener('click',()=>refresh().catch(e=>setText('inventoryStatus',e.message)));
 $('getMembers').addEventListener('click',()=>loadMembers().catch(reportMemberError));
