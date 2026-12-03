@@ -15,7 +15,7 @@ assert.match(plugin,/Version: 1\.7\.18-RC1/);
 assert.match(plugin,/includes\/fleet-support\.php/);
 assert.match(readme,/Stable tag: 1\.7\.18-RC1/);
 for(const needle of [
- /id="materialsBox" hidden/,/id="remoteBox" hidden/,
+ /id="materialsBox"[^>]*\bhidden\b/,/id="remoteBox"[^>]*\bhidden\b/,
  /qrcodegen\.min\.js/,/fleet-materials\.js/,
  /window\.lirepFleetMaterials/,/dataset\.materialDownload/,
  /qr-png/,/qr-svg/,/poster-png/,/poster-pdf/,
