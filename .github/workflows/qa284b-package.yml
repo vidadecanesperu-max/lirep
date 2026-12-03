@@ -1,0 +1,46 @@
+name: LIREP QA284B candidate ZIP (no publication)
+on:
+  pull_request:
+    paths:
+      - 'wordpress/lirep/**'
+      - 'wordpress/tests/qa284b-remote.mjs'
+      - '.github/workflows/qa284b-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: zip
+          tools: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Differential validation of candidate files
+        run: |
+          set -euo pipefail
+          php -l wordpress/lirep/lirep.php
+          php -l wordpress/lirep/includes/fleet-support.php
+          node wordpress/tests/qa284b-remote.mjs
+          grep -q 'Version: 1.7.17-RC1' wordpress/lirep/lirep.php
+      - name: Pack exact GitHub source into installable testing ZIP
+        run: |
+          set -euo pipefail
+          cd wordpress
+          zip -q -r ../LIREP-1.7.17-RC1-QA284B-SOLO-PRUEBAS.zip lirep
+          cd ..
+          unzip -t LIREP-1.7.17-RC1-QA284B-SOLO-PRUEBAS.zip
+          sha256sum LIREP-1.7.17-RC1-QA284B-SOLO-PRUEBAS.zip > QA284B-SHA256.txt
+          echo 'PASS | Candidato empaquetado sin GitHub Release'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LIREP-QA284B-CANDIDATO-NO-PRODUCCION
+          path: |
+            LIREP-1.7.17-RC1-QA284B-SOLO-PRUEBAS.zip
+            QA284B-SHA256.txt
+          retention-days: 14
