@@ -18,7 +18,13 @@ function lirep_fleet_private_dir() {
     if (!$root || !$temp || 0 === strpos(strtolower(rtrim($temp,'/\\').'/'),strtolower(rtrim($root,'/\\').'/')))
         return new WP_Error('lirep_no_private_dir','Sin carpeta de respaldo fuera del sitio público.');
     $dir=rtrim($temp,'/\\').'/lirep-fleet-'.substr(hash('sha256',ABSPATH),0,14);
-    return wp_mkdir_p($dir) && is_writable($dir) ? $dir : new WP_Error('lirep_dir','No se puede crear almacenamiento privado.');
+    if (!wp_mkdir_p($dir) || !is_writable($dir)) return new WP_Error('lirep_dir','No se puede crear almacenamiento privado.');
+    @chmod($dir,0700);
+    if (!is_readable($dir)) return new WP_Error('lirep_dir','Respaldo privado no accesible.');
+    foreach (glob($dir.'/lirep-*.zip') ?: array() as $old) {
+        if (is_file($old) && !is_link($old) && filemtime($old) < time()-86400) @unlink($old);
+    }
+    return $dir;
 }
 function lirep_fleet_snapshot() {
     $row=get_transient('lirep_fleet_backup_'.get_current_user_id());
@@ -56,6 +62,7 @@ function lirep_fleet_snapshot_create() {
           'hostname'=>wp_parse_url(home_url('/'),PHP_URL_HOST),'options'=>$options,'created_at'=>gmdate('c')
         )));
         if (!$zip->close()) throw new RuntimeException('ZIP no finalizado.');
+        @chmod($file,0600);
     } catch (Throwable $e) {
         $zip->close();@unlink($file);
         return new WP_Error('lirep_backup_failed',$e->getMessage());
