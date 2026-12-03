@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const sql=fs.readFileSync('supabase/migrations/20261203_qa290_service_role_opaque_key.sql','utf8');
+const names=['lirep_remote_claim','lirep_remote_heartbeat','lirep_remote_client_revoke'];
+for(const name of names)assert.ok(sql.includes('public.'+name+'('),'Preserve service-only '+name);
+assert.match(sql,/current_setting\('role',true\) is distinct from ''service_role''/);
+assert.match(sql,/current_setting\('request\.jwt\.claim\.role'',true\)/);
+assert.match(sql,/has_function_privilege\('anon',signature,'EXECUTE'\)/);
+assert.match(sql,/has_function_privilege\('authenticated',signature,'EXECUTE'\)/);
+assert.match(sql,/has_function_privilege\('service_role',signature,'EXECUTE'\)/);
+assert.match(sql,/QA290_SERVICE_GRANTS_CHANGED/);
+assert.doesNotMatch(sql,/alter table|drop table|truncate|delete from|insert into|update public\./i);
+console.log('QA290 PASS | Three service-only RPC guards migrated to PostgREST role; grants preserved; no tenant data writes');
