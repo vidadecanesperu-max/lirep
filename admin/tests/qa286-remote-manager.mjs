@@ -2,6 +2,12 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 const sql=fs.readFileSync("supabase/migrations/20261203_qa286_remote_consent.sql","utf8");
+const qa288=fs.readFileSync("supabase/migrations/20261203_qa288_remote_owner_pair_pgcrypto_fix.sql","utf8");
+assert.match(qa288,/extensions\.gen_random_bytes\(32\)/);
+assert.match(qa288,/security definer set search_path=''/);
+assert.match(qa288,/auth\.uid\(\) is null or not public\.lirep_admin_is_owner\(\)/);
+assert.doesNotMatch(qa288,/(?<!\.)\bgen_random_bytes\(32\)/);
+
 const edge=fs.readFileSync("supabase/functions/lirep-remote-manager/index.ts","utf8");
 const wp=fs.readFileSync("wordpress/lirep/includes/remote-manager.php","utf8");
 const plugin=fs.readFileSync("wordpress/lirep/lirep.php","utf8");
