@@ -27,6 +27,7 @@ jobs:
           php -l wordpress/lirep/lirep.php
           php -l wordpress/lirep/includes/fleet-support.php
           node wordpress/tests/qa284b-remote.mjs
+          php wordpress/tests/qa284b-filesystem.php
           grep -q 'Version: 1.7.17-RC1' wordpress/lirep/lirep.php
       - name: Pack exact GitHub source into installable testing ZIP
         run: |
