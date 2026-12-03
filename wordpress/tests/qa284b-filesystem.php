@@ -25,6 +25,8 @@ function update_option($k,$v,$a=false){$GLOBALS['options'][$k]=$v;return true;}
 function get_transient($k){return $GLOBALS['transients'][$k]??false;}
 function set_transient($k,$v,$ttl){$GLOBALS['transients'][$k]=$v;return true;}
 function wp_json_encode($v){return json_encode($v);}
+function wp_nonce_url($url,$action){return $url.'&_wpnonce=QA284B';}
+function admin_url($path){return 'https://qa.example.com/wp-admin/'.$path;}
 function home_url(){return 'https://qa.example.com/';}
 function wp_parse_url($s,$c=-1){return parse_url($s,$c);}
 function wp_mkdir_p($s){return is_dir($s)||mkdir($s,0700,true);}
