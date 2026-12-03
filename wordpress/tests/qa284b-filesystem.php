@@ -36,6 +36,21 @@ function get_temp_dir(){return sys_get_temp_dir();}
 function lirep_valid_prefix($s){$s=strtoupper(trim((string)$s));return preg_match('/^[A-Z0-9]{8}$/',$s)?$s:'';}
 function add_action(){}
 function get_filesystem_method(){return 'direct';}
+function plugin_basename($path){return 'lirep/lirep.php';}
+function get_site_transient($name){return $GLOBALS['site_update']??new stdClass();}
+function set_site_transient($name,$data){$GLOBALS['site_update']=$data;return true;}
+function lirep_release_info(){return ['version'=>'1.7.18','url'=>'https://github.com/vidadecanesperu-max/lirep/releases/download/lirep-wp-v1.7.18/lirep.zip'];}
+class Automatic_Upgrader_Skin {}
+class Plugin_Upgrader {
+  public function __construct($skin){}
+  public function upgrade($plugin) {
+    $row=$GLOBALS['site_update']->response[$plugin]??null;
+    if (!$row || ($row->new_version??'')!=='1.7.18')return false;
+    file_put_contents(WP_PLUGIN_DIR.'/lirep/lirep.php',"<?php\n/*\nVersion: 1.7.18\n*/\n");
+    return true;
+  }
+}
+
 function get_plugin_data($path){$c=file_get_contents($path);preg_match('/Version:\s*([^\r\n]+)/',$c,$m);return ['Version'=>trim($m[1]??'')];}
 function wp_unslash($s){return stripslashes($s);}
 function sanitize_text_field($v){return trim((string)$v);}
@@ -65,6 +80,10 @@ try {
   qa(($manifest['hostname']??'')==='qa.example.com' && ($manifest['prefix']??'')==='QA284B01','Backup binds hostname and tenant');
   qa($zip->locateName('lirep/lirep.php')!==false,'Backup includes plugin entry');
   $zip->close();
+  $_POST['version']='1.7.19';
+  $r=response('lirep_fleet_upgrade');qa(!$r->ok && $r->status===409,'Unapproved future release blocked');
+  $_POST['version']='1.7.18';
+  $r=response('lirep_fleet_upgrade');qa($r->ok && $r->payload['version']==='1.7.18','Authorized upgrade executes against exact WordPress plugin');
   file_put_contents(WP_PLUGIN_DIR.'/lirep/lirep.php',"<?php\n/* Version: 9.9.9 */");
   $GLOBALS['options']['lirep_company_name']='Tampered QA';
   $r=response('lirep_fleet_rollback');
