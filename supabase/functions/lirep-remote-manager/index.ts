@@ -33,11 +33,11 @@ Deno.serve(async req=>{
   const host=hostname(body.hostname);
   if(!host)return reply({error:"INVALID_HOST"},400);
   if(body.action==="pair"){
-   if(typeof body.code!=="string"||!/^[a-f0-9]{64}$/.test(body.code))return reply({error:"INVALID_CODE"},400);
+   if(typeof body.code!=="string"||!/^[a-f0-9]{64}$/.test(body.code) || typeof body.prefix!=="string" || !/^[A-Z0-9]{8}$/.test(body.prefix))return reply({error:"INVALID_CODE_OR_PREFIX"},400);
    // 256-bit one-time code delivered by SuperAdmin directly to authorized WP administrator.
    const token=hex(crypto.getRandomValues(new Uint8Array(32)));
    const linked=await rpc("lirep_remote_claim",{
-    p_code:body.code,p_hostname:host,p_token_hash:await hash(token)});
+    p_code:body.code,p_hostname:host,p_prefix:body.prefix,p_token_hash:await hash(token)});
    return reply({ok:true,token,hostname:host,prefix:linked.prefix});
   }
   if(typeof body.token!=="string"||!/^[a-f0-9]{64}$/.test(body.token))return reply({error:"UNAUTHORIZED"},401);
