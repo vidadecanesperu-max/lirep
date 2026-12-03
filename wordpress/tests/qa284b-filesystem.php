@@ -88,7 +88,8 @@ try {
   file_put_contents(WP_PLUGIN_DIR.'/lirep/lirep.php',"<?php\n/* Version: 9.9.9 */");
   $GLOBALS['options']['lirep_company_name']='Tampered QA';
   $r=response('lirep_fleet_rollback');
-  qa($r->ok && $r->payload['version']==='1.7.17','Rollback restored plugin version');
+  if (!$r->ok) echo 'DEBUG | Rollback error: '.json_encode($r->payload)."\n";
+  qa($r->ok && ($r->payload['version']??'')==='1.7.17','Rollback restored plugin version');
   qa(get_option('lirep_company_name')==='Empresa QA','Rollback restored selected options');
   $GLOBALS['options']['lirep_public_prefix']='WRONG999';
   $r=response('lirep_fleet_rollback');qa(!$r->ok && $r->status===409,'Cross-tenant rollback denied');
