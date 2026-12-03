@@ -94,7 +94,7 @@ begin
 end $$;
 
 -- Called exclusively from Edge using the service_role JWT, never by browser or anon.
-create or replace function public.lirep_remote_claim(p_code text,p_hostname text,p_token_hash text)
+create or replace function public.lirep_remote_claim(p_code text,p_hostname text,p_prefix text,p_token_hash text)
 returns jsonb language plpgsql security definer set search_path=''
 as $$
 declare v_code public.lirep_remote_pairing%rowtype; v_host text; v_prefix text;
@@ -110,7 +110,7 @@ begin
  if not found then raise exception 'INVALID_OR_EXPIRED_PAIRING' using errcode='22023';end if;
  select o.public_prefix into v_prefix from public.organizations o join public.organization_domains d
  on d.organization_id=o.id where o.id=v_code.organization_id and d.active and o.active and d.hostname=v_host;
- if v_prefix is null then raise exception 'DOMAIN_NOT_ACTIVE' using errcode='22023';end if;
+ if v_prefix is null or v_prefix is distinct from p_prefix then raise exception 'DOMAIN_OR_PREFIX_MISMATCH' using errcode='22023';end if;
  insert into public.lirep_remote_agents(organization_id,hostname,token_hash,enabled,revoked_at,granted_at,updated_at)
  values(v_code.organization_id,v_host,p_token_hash,true,null,now(),now())
  on conflict(hostname) do update set
@@ -154,10 +154,10 @@ begin
 end $$;
 
 revoke all on function public.lirep_remote_owner_pair(uuid,text),public.lirep_remote_owner_inventory(),
-public.lirep_remote_owner_revoke(uuid,text),public.lirep_remote_claim(text,text,text),
+public.lirep_remote_owner_revoke(uuid,text),public.lirep_remote_claim(text,text,text,text),
 public.lirep_remote_heartbeat(text,text,text),public.lirep_remote_client_revoke(text,text)
 from public,anon,authenticated;
 grant execute on function public.lirep_remote_owner_pair(uuid,text),
  public.lirep_remote_owner_inventory(),public.lirep_remote_owner_revoke(uuid,text) to authenticated;
-grant execute on function public.lirep_remote_claim(text,text,text),
+grant execute on function public.lirep_remote_claim(text,text,text,text),
  public.lirep_remote_heartbeat(text,text,text),public.lirep_remote_client_revoke(text,text) to service_role;
