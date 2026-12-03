@@ -114,7 +114,8 @@
 @media(max-width:750px){#dashboard .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body><header class="lirep-topbar"><span class="lirep-topbar-title"><strong>LIREP</strong> · Gestión administrativa multiempresa</span><button id="lirepNavToggle" class="lirep-nav-toggle" type="button" aria-controls="lirepSidebar" aria-expanded="false" aria-label="Abrir menú de secciones" hidden><span class="bars" aria-hidden="true">☰</span></button></header><main>
-<section class="panel" id="login"><h1>Acceder a LIREP</h1><p>Sin contraseña adicional. Recibirás un enlace seguro en tu correo administrativo.</p><div id="firstAccessConfirm" hidden><p>Tu empresa ya está activada. Para abrir el panel, confirma tu acceso seguro.</p><button type="button" id="firstAccessButton">Confirmar acceso</button><p id="firstAccessNotice" role="status" aria-live="polite"></p></div><form id="loginForm"><label>Correo electrónico<br><input id="email" type="email" autocomplete="email" required></label><button id="sendLogin" type="submit">Enviar enlace de acceso</button></form><div id="loginNotice" class="login-notice" role="status" aria-live="polite" hidden><strong id="loginNoticeTitle"></strong><p id="loginMsg"></p></div></section>
+<section class="panel" id="authChecking" role="status" aria-live="polite"><p>Verificando acceso seguro…</p></section>
+<section class="panel" id="login" hidden><h1>Acceder a LIREP</h1><p>Sin contraseña adicional. Recibirás un enlace seguro en tu correo administrativo.</p><div id="firstAccessConfirm" hidden><p>Tu empresa ya está activada. Para abrir el panel, confirma tu acceso seguro.</p><button type="button" id="firstAccessButton">Confirmar acceso</button><p id="firstAccessNotice" role="status" aria-live="polite"></p></div><form id="loginForm"><label>Correo electrónico<br><input id="email" type="email" autocomplete="email" required></label><button id="sendLogin" type="submit">Enviar enlace de acceso</button></form><div id="loginNotice" class="login-notice" role="status" aria-live="polite" hidden><strong id="loginNoticeTitle"></strong><p id="loginMsg"></p></div></section>
 <section id="dashboard" hidden><div class="lirep-workspace">
 <button id="lirepNavShade" class="lirep-nav-shade" type="button" hidden aria-label="Cerrar menú"></button>
 <aside id="lirepSidebar" class="lirep-sidebar" aria-label="Menú principal" data-open="false">
@@ -328,16 +329,23 @@ async function closeDetail(){
 $('closeDetail').addEventListener('click',closeDetail);
 
 async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw new Error(error.message);return data}
-function showExpiredLink(){const hash=new URLSearchParams(location.hash.slice(1));const query=new URLSearchParams(location.search);const code=hash.get('error_code')||query.get('error_code');if(code!=='otp_expired'&&code!=='access_denied')return;history.replaceState(null,'',location.pathname+location.search);$('login').hidden=false;$('dashboard').hidden=true;$('loginNoticeTitle').textContent='Enlace de acceso vencido o inválido';$('loginMsg').textContent='Este enlace ya no puede utilizarse. Ingresa tu correo y solicita uno nuevo.';$('loginNotice').hidden=false;$('loginNotice').style.borderColor='#e8c5ca';$('loginNotice').style.background='#fff4f5';}
+function showExpiredLink(){const hash=new URLSearchParams(location.hash.slice(1));const query=new URLSearchParams(location.search);const code=hash.get('error_code')||query.get('error_code');if(code!=='otp_expired'&&code!=='access_denied')return;history.replaceState(null,'',location.pathname+location.search);$('authChecking').hidden=true;$('login').hidden=false;$('dashboard').hidden=true;$('loginNoticeTitle').textContent='Enlace de acceso vencido o inválido';$('loginMsg').textContent='Este enlace ya no puede utilizarse. Ingresa tu correo y solicita uno nuevo.';$('loginNotice').hidden=false;$('loginNotice').style.borderColor='#e8c5ca';$('loginNotice').style.background='#fff4f5';}
 async function initialize(){
   if(initializationPromise)return initializationPromise;
   initializationPromise=(async()=>{
     try{
-      const {data:{session}}=await db.auth.getSession();
-      $('login').hidden=!!session;$('dashboard').hidden=!session;navToggle.hidden=!session;
-      if(!session)return;
-      const {data:{user}}=await db.auth.getUser();
-      if(!user?.id)throw new Error('No se pudo verificar la sesión de usuario.');
+      const {data:{session},error:sessionError}=await db.auth.getSession();
+      if(sessionError)throw sessionError;
+      if(!session){
+        $('dashboard').hidden=true;navToggle.hidden=true;
+        $('login').hidden=false;$('authChecking').hidden=true;
+        return;
+      }
+      const {data:{user},error:userError}=await db.auth.getUser();
+      if(userError||!user?.id)throw new Error('No se pudo verificar la sesión de usuario.');
+      // QA277: never show the email login before an existing session is checked.
+      $('login').hidden=true;$('dashboard').hidden=false;navToggle.hidden=false;
+      $('authChecking').hidden=true;
       $('who').textContent=user.email||'';
       // Supabase emite SIGNED_IN de nuevo al enfocar la pestaña y TOKEN_REFRESHED.
       // Nunca reconstruir el expediente por estos eventos cuando el usuario es el mismo.
@@ -359,7 +367,17 @@ async function initialize(){
         organizations.find(o=>o.prefix===prefix)||organizations[0];
       $('org').value=preferred.id;
       await load();
-    }catch(error){message('status',error.message,true)}
+    }catch(error){
+      $('authChecking').hidden=true;
+      if($('dashboard').hidden){
+        // Allow safe reauthentication when restoring a session fails.
+        $('login').hidden=false;navToggle.hidden=true;
+        $('loginNoticeTitle').textContent='No se pudo verificar tu sesión';
+        $('loginMsg').textContent='Solicita un nuevo enlace con tu correo autorizado.';
+        $('loginNotice').hidden=false;
+      }
+      message('status',error.message,true);
+    }
   })();
   try{return await initializationPromise}finally{initializationPromise=null}
 }
@@ -949,7 +967,7 @@ db.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'){
     loadVersion++;detailVersion++;selectedComplaint=null;selected=null;
     organizations=[];currentUserId=null;pendingDraft=null;
-    $('detailPanel').hidden=true;updateCaseNavigation();$('dashboard').hidden=true;$('login').hidden=false;navToggle.hidden=true;closeSidebar();
+    $('detailPanel').hidden=true;updateCaseNavigation();$('authChecking').hidden=true;$('dashboard').hidden=true;$('login').hidden=false;navToggle.hidden=true;closeSidebar();
     return;
   }
   if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session?.user?.id&&session.user.id!==currentUserId){
