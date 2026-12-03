@@ -99,7 +99,8 @@ function lirep_fleet_download() {
 }
 function lirep_fleet_upgrade() {
     lirep_fleet_check();$backup=lirep_fleet_snapshot();
-    if (!$backup || $backup['prefix']!==lirep_valid_prefix(get_option('lirep_public_prefix','')))
+    if (!$backup || $backup['prefix']!==lirep_valid_prefix(get_option('lirep_public_prefix','')) ||
+        !hash_equals($backup['sha256'],hash_file('sha256',$backup['file'])))
         wp_send_json_error(array('message'=>'Primero crea un respaldo privado de esta empresa.'),409);
     $release=lirep_release_info();
     $version=isset($_POST['version'])?sanitize_text_field(wp_unslash($_POST['version'])):'';
@@ -150,7 +151,18 @@ function lirep_fleet_rollback() {
     if (!$files || $zip->locateName('lirep/lirep.php')===false) {
         $zip->close();wp_send_json_error(array('message'=>'Respaldo incompleto.'),409);
     }
-    $dir=lirep_fleet_private_dir();$stage=$dir.'/restore-'.bin2hex(random_bytes(5));
+    $dir=lirep_fleet_private_dir();if (is_wp_error($dir)) {
+        $zip->close();wp_send_json_error(array('message'=>'No hay almacenamiento privado de reversión.'),409);
+    }
+    // Block cross-site restores. ZIP manifest is not trusted without SHA-256 and tenant binding.
+    $manifestIndex=$zip->locateName('lirep-support-manifest.json');
+    $manifest=$manifestIndex===false?null:json_decode($zip->getFromIndex($manifestIndex),true);
+    if (!is_array($manifest) ||
+        ($manifest['prefix']??'')!==lirep_valid_prefix(get_option('lirep_public_prefix','')) ||
+        strtolower((string)($manifest['hostname']??''))!==strtolower((string)wp_parse_url(home_url('/'),PHP_URL_HOST))) {
+        $zip->close();wp_send_json_error(array('message'=>'Respaldo de dominio/empresa incompatible.'),409);
+    }
+    $stage=$dir.'/restore-'.bin2hex(random_bytes(5));
     if (!wp_mkdir_p($stage) || !$zip->extractTo($stage,$files)) {
         $zip->close();wp_send_json_error(array('message'=>'No se pudo extraer copia privada.'),500);
     }
@@ -164,6 +176,10 @@ function lirep_fleet_rollback() {
     $installed=get_plugin_data(WP_PLUGIN_DIR.'/lirep/lirep.php',false,false);
     if (($installed['Version']??'')!==$row['version'])
         wp_send_json_error(array('message'=>'Versión restaurada no coincide. Revisar archivos.'),500);
+    // Only the four known LIREP options are restored after file verification.
+    foreach (array('lirep_public_prefix','lirep_company_name','lirep_company_admin_email','lirep_auto_security_updates') as $name)
+        if (array_key_exists($name,$manifest['options']??array()))
+            update_option($name,$manifest['options'][$name],false);
     wp_send_json_success(array('version'=>$row['version'],'restored'=>true));
 }
 foreach (array('status','backup','upgrade','rollback') as $op)
