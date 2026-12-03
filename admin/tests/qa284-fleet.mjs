@@ -22,7 +22,7 @@ for(const needle of [
  /lirep-fleet-qa284/,/event\.source!==remoteState\.popup/,
  /event\.data\.prefix!==remoteState\.prefix/,
  /downloadBlob/,/tipo:'inventario de soporte, no respaldo WordPress'/,
- /Versión WordPress de cada dominio no se detecta desde la base de datos/,
+ /versión WordPress de cada dominio no se detecta desde la base de datos/i,
 ]) assert.match(support,needle);
 for(const needle of [
  /current_user_can\('update_plugins'\)/,
