@@ -71,10 +71,27 @@ for (const [name, passed] of [
   ['WordPress release integrity', plugin.includes("hash_file('sha256'") && plugin.includes('hash_equals')],
   ['WordPress updater official source', plugin.includes('update_plugins_github.com') && plugin.includes('LIREP_RELEASE_API')],
   ['WordPress automatic security opt-in', plugin.includes('lirep_auto_security_updates') && plugin.includes('lirep_security')],
-  ['WordPress 1.7.9 header', plugin.includes('* Version: 1.7.9')],
+  ['WordPress 1.7.16 header', plugin.includes('* Version: 1.7.16')],
   ['WordPress self-service wizard', plugin.includes("includes/onboarding.php") && wizard.includes('lirep_onboarding_challenge')],
   ['WordPress onboarding readiness gate', wizard.includes('lirep_onboarding_is_ready') && wizard.includes('No se pudo conectar con el servicio de activación')],
   ['WordPress no service-role secrets', !wizard.includes('SUPABASE_SERVICE_ROLE_KEY')],
 ]) { if (!passed) { console.error('QA FAIL:', name); process.exit(1); } }
 console.log('LIREP baseline + WordPress 1.7.2 static security checks PASS');
 console.log(`LIREP ${version} repository version consistency PASS`);
+// QA274 — release isolation: integration to main must not create an official
+// WordPress update nor deploy the Worker or Admin without an explicit action.
+const wpReleaseWorkflow = fs.readFileSync('.github/workflows/release-wordpress.yml', 'utf8');
+const workerDeployWorkflow = fs.readFileSync('.github/workflows/deploy-lirep-worker.yml', 'utf8');
+const adminDeployWorkflow = fs.readFileSync('.github/workflows/deploy-lirep-admin.yml', 'utf8');
+const wpTrigger = wpReleaseWorkflow.split(/^permissions:/m)[0];
+for (const [name, ok] of [
+  ['WordPress release manual only', /^  workflow_dispatch:$/m.test(wpTrigger) && !/^  push:$/m.test(wpTrigger)],
+  ['Release opt-in disabled by default', /publish:\s*\n\s*description:[^\n]*\n\s*type: boolean\s*\n\s*required: true\s*\n\s*default: false/m.test(wpTrigger)],
+  ['Release limited to approved main version', wpReleaseWorkflow.includes("inputs.publish == true") && wpReleaseWorkflow.includes("inputs.version != ''") && wpReleaseWorkflow.includes('test "$APPROVED_VERSION" = "$HEADER"')],
+  ['Existing tag points to intended commit', wpReleaseWorkflow.includes('if [ "$TAG_SHA" != "$GITHUB_SHA" ]; then')],
+  ['Worker deploy path-scoped', workerDeployWorkflow.includes("'worker/**'") && !workerDeployWorkflow.includes("'wordpress/**'")],
+  ['Admin deploy path-scoped', adminDeployWorkflow.includes("'admin/**'") && !adminDeployWorkflow.includes("'wordpress/**'")],
+]) {
+  if (!ok) { console.error('QA274 RELEASE GATE FAIL:', name); process.exit(1); }
+}
+console.log('QA274 RELEASE GATE PASS | 6/6 controls, main push cannot auto-publish plugin');
