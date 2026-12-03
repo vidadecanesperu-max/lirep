@@ -28,20 +28,20 @@ jobs:
           php -l wordpress/lirep/includes/fleet-support.php
           node wordpress/tests/qa284b-remote.mjs
           php wordpress/tests/qa284b-filesystem.php
-          grep -q 'Version: 1.7.18-RC1' wordpress/lirep/lirep.php
+          grep -q 'Version: 1.7.18' wordpress/lirep/lirep.php
       - name: Pack exact GitHub source into installable testing ZIP
         run: |
           set -euo pipefail
           cd wordpress
-          zip -q -r ../LIREP-1.7.18-RC1-QA286-SOLO-PRUEBAS.zip lirep
+          zip -q -r ../LIREP-1.7.18-QA286-SOLO-PRUEBAS.zip lirep
           cd ..
-          unzip -t LIREP-1.7.18-RC1-QA286-SOLO-PRUEBAS.zip
-          sha256sum LIREP-1.7.18-RC1-QA286-SOLO-PRUEBAS.zip > QA284B-SHA256.txt
+          unzip -t LIREP-1.7.18-QA286-SOLO-PRUEBAS.zip
+          sha256sum LIREP-1.7.18-QA286-SOLO-PRUEBAS.zip > QA284B-SHA256.txt
           echo 'PASS | Candidato empaquetado sin GitHub Release'
       - uses: actions/upload-artifact@v4
         with:
           name: LIREP-QA286-CANDIDATO-NO-PRODUCCION
           path: |
-            LIREP-1.7.18-RC1-QA286-SOLO-PRUEBAS.zip
+            LIREP-1.7.18-QA286-SOLO-PRUEBAS.zip
             QA284B-SHA256.txt
           retention-days: 14
