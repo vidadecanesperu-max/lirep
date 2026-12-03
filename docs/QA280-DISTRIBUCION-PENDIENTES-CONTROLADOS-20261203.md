@@ -25,3 +25,15 @@
 
 ## Resultado
 **QA280: consolidación y diagnóstico diferencial completos.** No se han modificado los cinco sitios restantes. La lista de plugins de `360insol.com` no es en vivo y no prueba que siga instalada 1.7.9. Se requiere inspección en WordPress de ese dominio para autorizar la siguiente sustitución segura.
+## QA281 — Evidencia visual posterior (03-12-2026)
+
+**Esta sección actualiza y prevalece sobre el estado anterior de los dos dominios siguientes; los datos Jetpack del apartado previo estaban desactualizados.** El usuario aportó capturas originales de administración de WordPress y de la página pública.
+
+| Dominio | Versión visualizada | Vinculación observada | Página pública | Aceptación |
+|---|---|---|---|---|
+| `360insol.com` | **1.7.16 Activo** | Prefijo `A0AF80BB`; dominio `360insol.com` | `https://360insol.com/libro-de-reclamaciones/`: formulario incrustado, datos `360 INSOL`, campos de identificación visibles | **PASS visual** |
+| `vidadecanes.pe` | **1.7.16 Activo** | Prefijo `VIDACANE`; dominio `vidadecanes.pe` | `https://vidadecanes.pe/libro-de-reclamaciones/`: formulario incrustado, datos `Vida de Canes ECO`, campos de identificación visibles | **PASS visual** |
+
+Resultado consolidado: **5 dominios** con LIREP 1.7.16 activo y evidencia de presentación pública: DGT Perú, El Centro de Las Crucetas, EQUBO, 360 InSol y Vida de Canes. Esta evidencia no demuestra procesamiento de una nueva reclamación ni envío de respuestas y **no obliga a repetir ese QA**. No afirmar que `/libro-de-reclamaciones-virtual/` o alguna página heredada haya sido eliminada: el usuario mostró la página correcta `/libro-de-reclamaciones/`.
+
+Los restantes `energesmoto.com`, `punkayenglish.com` y `www.casahermasiepaget.com` no se han actualizado ni verificado aquí. La conciliación documental no modifica plugins ni bases de datos.
