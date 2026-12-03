@@ -53,6 +53,8 @@ try {
   $GLOBALS['authorized']=false;
   $r=response('lirep_fleet_backup');qa(!$r->ok && $r->status===403,'Unauthenticated backup denied');
   $GLOBALS['authorized']=true;
+  $GLOBALS['options']['lirep_fleet_operation_lock']=time();
+  $busy=response('lirep_fleet_backup');qa(!$busy->ok && $busy->status===409,'Concurrent site mutation blocked');
   $r=response('lirep_fleet_backup');
   qa($r->ok && !empty($r->payload['sha256']),'Private backup created with SHA-256');
   $saved=lirep_fleet_snapshot();
