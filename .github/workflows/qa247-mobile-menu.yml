@@ -32,6 +32,8 @@ jobs:
           node admin/tests/qa257-safe-onboarding.mjs # QA277: initial login hidden until session verification
           node admin/tests/qa283-superadmin.mjs
           node admin/tests/qa284a-materials.mjs
+          node wordpress/tests/qa284b-remote.mjs
+          php -l wordpress/lirep/includes/fleet-support.php
           node admin/tests/qa248-exclusive-views.mjs
           node admin/tests/qa232-detail.mjs
           node admin/tests/qa246-unified-refresh.mjs
