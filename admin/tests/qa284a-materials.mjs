@@ -13,9 +13,9 @@ for(const re of [/id="materialsBox" hidden/,/id="materialsHost"/,/id="materialTi
  /dataset\.materialDownload/,/qr-png/,/qr-svg/,/poster-png/,/poster-pdf/,
  /const url='https:\/\/'\+host\+'\/libro-de-reclamaciones\/'/,
  /downloadBlob/,/tipo:'inventario de soporte, no respaldo WordPress'/,
- /remote\.hidden=true/,
+ /remote\.addEventListener\('click',\(\)=>openRemote\(o,host\)\)/,
 ])assert.match(page,re);
 assert.match(script,/pdfFromJpeg/);
 assert.match(script,/qrcodegen\.QrCode\.encodeText/);
 assert.doesNotMatch(page,/sb_secret_|SUPABASE_SERVICE_ROLE_KEY/);
-console.log('QA284A PASS | authorized inventory material downloads QR PNG SVG and A4 PNG PDF; no remote plugin update enabled');
+console.log('QA284C PASS | materials retained; per-domain support window requires authenticated WordPress agent');

@@ -23,7 +23,7 @@
   </section>
   <section class="panel" id="remoteBox" hidden>
     <div class="top"><div><h2 id="remoteTitle">Actualización remota por dominio</h2><p id="remoteStatus" role="status">Esperando autorización WordPress…</p></div><button id="remoteClose" type="button" class="secondary">Cerrar</button></div>
-    <p class="muted">Usa una ventana autenticada del WordPress elegido. El módulo remoto requiere el componente de soporte QA284 instalado en ese dominio; LIREP 1.7.16 no lo incorpora. Nunca se ejecuta una actualización sin confirmación y copia previa.</p>
+    <p class="muted">Usa una ventana autenticada del WordPress elegido. Esta función requiere LIREP 1.7.17 o superior instalado y un administrador autenticado en ese WordPress. Con 1.7.16 solo se abre el administrador, pero ninguna orden remota se ejecuta. Nunca se ejecuta una actualización sin confirmación y copia previa.</p>
     <div class="links"><button id="remoteRefresh" class="secondary" type="button">Leer versión</button><button id="remoteBackup" class="secondary" type="button">Crear respaldo</button><button id="remoteUpdate" type="button">Respaldar y actualizar</button><button id="remoteRollback" class="secondary" type="button">Revertir copia</button><a id="remoteDownload" class="btn secondary" target="_blank" rel="noopener noreferrer" hidden>Descargar ZIP del respaldo</a></div>
   </section>
   <div class="grid">
@@ -60,7 +60,7 @@ function render(){
   const btn=el('button','Usuarios');btn.className='secondary';btn.type='button';btn.addEventListener('click',()=>{$('company').value=o.id;loadMembers().catch(reportMemberError);$('company').scrollIntoView({behavior:'smooth',block:'center'})});actions.append(btn);
   if(host){
     const mat=el('button','Materiales');mat.type='button';mat.className='secondary';mat.style.margin='5px 0';mat.addEventListener('click',()=>showMaterial(o,host));actions.append(el('div'));actions.append(mat);
-    const remote=el('button','Soporte remoto');remote.type='button';remote.className='secondary';remote.hidden=true;remote.addEventListener('click',()=>openRemote(o,host));actions.append(el('div'));actions.append(remote);
+    const remote=el('button','Soporte remoto');remote.type='button';remote.className='secondary';remote.addEventListener('click',()=>openRemote(o,host));actions.append(el('div'));actions.append(remote);
   }
   for(const td of [name,domains,status,members,links,actions])tr.append(td);$('list').append(tr);
  }
