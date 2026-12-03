@@ -1,7 +1,7 @@
 <?php
 /**
  * LIREP QA284 · per-site remote support bridge (WordPress admin session required).
- * No global token, service_role, password, public update route or cross-tenant write.
+ * No global token, privileged database key, password, public update route or cross-tenant write.
  */
 if (!defined('ABSPATH')) exit;
 
