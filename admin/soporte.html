@@ -18,11 +18,13 @@ body.lirep-dialog-open{overflow:hidden}
 <div id="app" hidden>
   <div id="actionBackdrop" class="action-backdrop" hidden aria-hidden="true"></div>
   <section class="panel">
-    <div class="top"><div><div class="tiny muted">CONSOLa DE SERVICIO · QA283</div><h1>Empresas y dominios</h1><div id="identity" class="muted"></div></div><div class="links"><button type="button" id="exportInventory" class="secondary">Exportar inventario JSON</button><button type="button" id="refresh">Actualizar inventario</button><a class="btn secondary" href="https://github.com/vidadecanesperu-max/lirep/releases/tag/lirep-wp-v1.7.17" target="_blank" rel="noopener noreferrer">Versión oficial 1.7.17</a></div></div>
+    <div class="top"><div><div class="tiny muted">CONSOLA DE SERVICIO · QA291</div><h1>Empresas y dominios</h1><div id="identity" class="muted"></div></div><div class="links"><button type="button" id="exportInventory" class="secondary">Exportar inventario JSON</button><button type="button" id="refresh">Actualizar inventario</button><a class="btn secondary" href="https://github.com/vidadecanesperu-max/lirep/releases/tag/lirep-wp-v1.7.18" target="_blank" rel="noopener noreferrer">Versión oficial 1.7.18</a></div></div>
     <div class="stats"><div class="stat"><strong id="countCompanies">—</strong><span>Organizaciones</span></div><div class="stat"><strong id="countDomains">—</strong><span>Dominios vinculados</span></div><div class="stat"><strong id="countActive">—</strong><span>Organizaciones activas</span></div><div class="stat"><strong id="countMembers">—</strong><span>Accesos empresariales activos</span></div></div>
-    <div class="help">El inventario se obtiene de LIREP en tiempo real. <strong>La versión WordPress de cada dominio no se detecta desde la base de datos</strong>; confirma su versión en el enlace «Plugin WordPress». La publicación oficial de GitHub no instala plugins automáticamente.</div>
+    <div class="help">El inventario empresarial se obtiene de LIREP. <strong>Remote Manager comunica la versión y última conexión solo de instalaciones autorizadas.</strong> Los sitios sin autorización no pueden diagnosticarse remotamente. Publicar en GitHub no instala plugins automáticamente.</div>
     <div class="filters"><input id="search" type="search" placeholder="Buscar empresa, dominio o prefijo" aria-label="Buscar empresas"><select id="filter"><option value="all">Todas las empresas</option><option value="active">Solo activas</option><option value="inactive">Solo inactivas</option></select></div>
     <p id="inventoryStatus" class="muted" role="status"></p>
+    <p id="refreshStatus" class="status" role="status" aria-live="polite">Inventario cargado. Usa «Actualizar inventario» para consultar de nuevo Supabase.</p>
+    <p id="remoteInventorySummary" class="muted" role="status"></p>
     <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Dominio y prefijo</th><th>Estado</th><th>Accesos</th><th>Soporte WordPress</th><th>Administrar</th></tr></thead><tbody id="list"></tbody></table></div>
   </section>
   <section class="panel action-panel" id="remoteConsentPanel" role="dialog" aria-modal="true" aria-labelledby="remoteConsentTitle" tabindex="-1" hidden>
@@ -43,7 +45,7 @@ body.lirep-dialog-open{overflow:hidden}
   <div class="grid">
     <section class="panel action-panel" id="membersPanel" role="dialog" aria-modal="true" aria-labelledby="memberPanelTitle" tabindex="-1" hidden>
       <div class="top"><h2 id="memberPanelTitle">Usuarios y permisos por empresa</h2><button type="button" class="secondary" id="membersClose">Cerrar</button></div><p class="muted">Consulta de usuarios autorizados y gestión de roles mediante las funciones protegidas de LIREP. Cada cambio queda en la auditoría existente.</p><label>Empresa<select id="company"></select></label><button class="secondary" id="getMembers" type="button">Consultar usuarios</button><div class="table-wrap"><table style="min-width:480px"><thead><tr><th>Correo</th><th>Rol</th><th>Estado</th></tr></thead><tbody id="members"></tbody></table></div><form id="membershipForm"><div class="form-row"><label>Correo confirmado<input id="memberEmail" type="email" required placeholder="administrador@empresa.com"></label><label>Rol<select id="memberRole"><option value="viewer">Consulta</option><option value="operator">Operador</option><option value="company_admin">Administrador empresarial</option></select></label></div><label><input id="memberActive" type="checkbox" checked style="width:auto"> Mantener acceso activo</label><button type="submit">Guardar acceso empresarial</button><p class="tiny muted">Esta acción no crea usuarios ni elude la confirmación de correo. Requiere confirmación antes de modificar permisos.</p></form><p id="membersStatus" role="status"></p></section>
-    <section class="panel"><h2>Soporte y materiales</h2><p class="muted">Herramientas disponibles por dominio, sin credenciales compartidas ni operaciones silenciosas.</p><p><strong>Instalaciones y actualizaciones:</strong> abre «Plugin WordPress» desde la fila del dominio; se requieren permisos de administración de ese sitio y un respaldo recuperable. <a href="https://github.com/vidadecanesperu-max/lirep/releases/tag/lirep-wp-v1.7.16" target="_blank" rel="noopener noreferrer">ZIP oficial, SHA-256 y versiones.</a></p><p><strong>Avisos y códigos QR:</strong> en WordPress → Ajustes → LIREP encontrarás el aviso A4, QR y su destino oficial para cada empresa; no se generan QR para un dominio ajeno.</p><p><strong>Expedientes y respuestas:</strong> utiliza el panel administrativo habitual seleccionando la empresa. La gestión de reclamaciones conserva sus autorizaciones y auditoría.</p><p class="warning">Las versiones, actualizaciones remotas, activación/desactivación y copias de seguridad no se realizan desde esta pantalla hasta conectar y autorizar individualmente cada sitio WordPress. No se muestran como operaciones completadas.</p></section>
+    <section class="panel"><h2>Soporte y materiales</h2><p class="muted">Herramientas disponibles por dominio, sin credenciales compartidas ni operaciones silenciosas.</p><p><strong>Instalaciones y actualizaciones:</strong> abre «Plugin WordPress» desde la fila del dominio; se requieren permisos de administración de ese sitio y un respaldo recuperable. <a href="https://github.com/vidadecanesperu-max/lirep/releases/tag/lirep-wp-v1.7.18" target="_blank" rel="noopener noreferrer">ZIP oficial, SHA-256 y versiones.</a></p><p><strong>Avisos y códigos QR:</strong> en WordPress → Ajustes → LIREP encontrarás el aviso A4, QR y su destino oficial para cada empresa; no se generan QR para un dominio ajeno.</p><p><strong>Expedientes y respuestas:</strong> utiliza el panel administrativo habitual seleccionando la empresa. La gestión de reclamaciones conserva sus autorizaciones y auditoría.</p><p class="warning">Las versiones, actualizaciones remotas, activación/desactivación y copias de seguridad no se realizan desde esta pantalla hasta conectar y autorizar individualmente cada sitio WordPress. No se muestran como operaciones completadas.</p></section>
   </div>
 </div>
 </main><footer>© 2026 LIREP · Powered by 360 Integral Solutions</footer>
@@ -53,7 +55,7 @@ body.lirep-dialog-open{overflow:hidden}
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const db=createClient('https://hiidqmrgrioidvemixfe.supabase.co','sb_publishable_j85TVkmeDJ3Qn31Ueyp0-g_t03SWOwW',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-let inventory=[];let consentLinks=[];let consentTarget=null;
+let inventory=[];let consentLinks=[];let consentTarget=null;let refreshRunning=false;let successfulRefreshes=0;
 const panelIds=['remoteConsentPanel','materialsBox','remoteBox','membersPanel'];
 let focusReturn=null;
 function openPanel(id,trigger=null){
@@ -93,6 +95,11 @@ function render(){
   domains.append(el('div','Prefijo: '+(o.prefix||'—')));
   for(const d of o.domains||[])domains.append(el('div',d.hostname+(d.active?'':' (inactivo)')));
   const badge=el('span',o.active?'Activa':'Inactiva');badge.className='pill';status.append(badge);
+   const link=(o.domains||[]).filter(d=>d.active&&safeHostname(d.hostname))
+      .map(d=>consentLinks.find(a=>a.organization_id===o.id&&a.hostname.toLowerCase()===d.hostname.toLowerCase()&&a.enabled))
+      .find(Boolean);
+   const note=el('div',link?'Remote Manager autorizado · '+(link.version?'LIREP '+link.version:'versión sin reportar'):'Remote Manager no autorizado');
+   note.className='tiny muted';note.style.marginTop='8px';status.append(note);
   members.textContent=String(o.members_count||0);
   const host=(o.domains||[]).find(d=>d.active&&safeHostname(d.hostname))?.hostname;
   if(host){links.append(anchor('Plugin WordPress','https://'+host+'/wp-admin/options-general.php?page=lirep'));links.append(el('div'));links.append(anchor('Formulario público','https://'+host+'/libro-de-reclamaciones/'));links.append(el('div'));links.append(anchor('Plugins instalados','https://'+host+'/wp-admin/plugins.php'))}else links.textContent='Sin dominio activo';
@@ -107,7 +114,7 @@ function render(){
   }
   for(const td of [name,domains,status,members,links,actions])tr.append(td);$('list').append(tr);
  }
- setText('inventoryStatus',rows.length+' organizaciones mostradas · inventario de LIREP, no diagnóstico WordPress.');
+ setText('inventoryStatus',rows.length+' organizaciones mostradas · inventario empresarial LIREP.');
 }
 function populate(){
  setText('countCompanies',inventory.length);setText('countDomains',inventory.reduce((n,o)=>n+(o.domains||[]).filter(d=>d.active).length,0));setText('countActive',inventory.filter(o=>o.active).length);setText('countMembers',inventory.reduce((n,o)=>n+Number(o.members_count||0),0));
@@ -116,10 +123,28 @@ function populate(){
  render();
 }
 async function refresh(){
- const [data,links]=await Promise.all([rpc('lirep_owner_support_inventory'),rpc('lirep_remote_owner_inventory')]);
- if(!Array.isArray(data)||!Array.isArray(links))throw new Error('Inventario inválido');
- inventory=data;consentLinks=links;populate();
- if(consentTarget)showConsent(consentTarget.org,consentTarget.host,false);
+ if(refreshRunning)return;
+ refreshRunning=true;
+ const button=$('refresh'),oldLabel=button.textContent;
+ button.disabled=true;button.textContent='Consultando Supabase…';
+ setText('refreshStatus','Consultando inventario empresarial y autorizaciones remotas…');
+ try{
+  const [data,links]=await Promise.all([rpc('lirep_owner_support_inventory'),rpc('lirep_remote_owner_inventory')]);
+  if(!Array.isArray(data)||!Array.isArray(links))throw new Error('La respuesta del servidor no es válida.');
+  inventory=data;consentLinks=links;populate();
+  if(consentTarget)showConsent(consentTarget.org,consentTarget.host,false);
+  const enabled=links.filter(a=>a.enabled).length;
+  const communicating=links.filter(a=>a.enabled&&a.last_seen_at).length;
+  setText('remoteInventorySummary','Remote Manager: '+enabled+' autorizado(s), '+communicating+' con comunicación registrada · '+data.length+' organizaciones. Sin autorización, no se reporta la versión.');
+  successfulRefreshes++;
+  const when=new Date().toLocaleString('es-PE',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  setText('refreshStatus','Actualización '+successfulRefreshes+' completada: '+when+' (Perú) · '+data.length+' organizaciones · '+enabled+' agentes autorizados.');
+ }catch(error){
+  setText('refreshStatus','Error al actualizar: '+(error?.message||'Fallo de conexión')+'. Se conserva la información anterior.');
+  throw error;
+ }finally{
+  refreshRunning=false;button.disabled=false;button.textContent=oldLabel;
+ }
 }
 async function loadMembers(){
  const org=$('company').value;if(!org)return;
@@ -239,7 +264,7 @@ $('remoteClose').addEventListener('click',closePanels);
 $('membersClose').addEventListener('click',closePanels);
 
 $('search').addEventListener('input',render);$('filter').addEventListener('change',render);
-$('refresh').addEventListener('click',()=>refresh().catch(e=>setText('inventoryStatus',e.message)));
+$('refresh').addEventListener('click',()=>refresh().catch(()=>{}));
 $('getMembers').addEventListener('click',()=>loadMembers().catch(reportMemberError));
 $('company').addEventListener('change',()=>{$('members').replaceChildren();setText('membersStatus','Selecciona Consultar usuarios')});
 $('membershipForm').addEventListener('submit',async event=>{
