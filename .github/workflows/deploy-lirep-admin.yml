@@ -34,6 +34,7 @@ jobs:
           node admin/tests/qa284a-materials.mjs
           node admin/tests/qa286-remote-manager.mjs
           node admin/tests/qa287-buttons.mjs
+          node admin/tests/qa291-inventory-feedback.mjs
           test -s admin/soporte.html
           grep -q 'signInWithOtp' admin/index.html
           grep -q 'lirep_admin_my_organizations' admin/index.html
