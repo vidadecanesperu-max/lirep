@@ -69,7 +69,8 @@ function lirep_remote_manager_admin_post() {
         delete_option('lirep_remote_manager_last_seen');
         wp_clear_scheduled_hook('lirep_remote_manager_heartbeat');
     } else wp_die('Operacion no reconocida.');
-    wp_safe_redirect(admin_url('options-general.php?page=lirep-remote-manager&saved=1'));exit;
+    $return_to_setup = $operation === 'pair' && isset($_POST['return_to_setup']) && '1' === $_POST['return_to_setup'];
+    wp_safe_redirect(admin_url($return_to_setup ? 'options-general.php?page=lirep&remote_saved=1' : 'options-general.php?page=lirep-remote-manager&saved=1'));exit;
 }
 add_action('admin_post_lirep_remote_manager_consent','lirep_remote_manager_admin_post');
 add_action('admin_menu',function(){
