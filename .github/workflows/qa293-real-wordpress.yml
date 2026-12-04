@@ -1,0 +1,41 @@
+name: LIREP QA293 - real WordPress upgrade and rollback
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/qa293-real-wordpress.yml'
+      - 'wordpress/tests/qa293-real-wordpress.php'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-wordpress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, zip
+          tools: wp-cli
+      - name: Prepare isolated WordPress
+        run: |
+          set -euo pipefail
+          sudo systemctl start mysql
+          sudo mysql -e "CREATE DATABASE lirep_qa293; CREATE USER 'lirepqa'@'localhost' IDENTIFIED BY 'qa293-local-only'; GRANT ALL ON lirep_qa293.* TO 'lirepqa'@'localhost';"
+          mkdir -p "$RUNNER_TEMP/qa293-wp"
+          cd "$RUNNER_TEMP/qa293-wp"
+          wp core download --version=6.9
+          wp config create --dbname=lirep_qa293 --dbuser=lirepqa --dbpass=qa293-local-only --dbhost=localhost
+          wp config set FS_METHOD direct
+          wp core install --url=https://qa293.example.test --title=QA293 --admin_user=qaadmin --admin_password=qa293-local-only --admin_email=qa@example.test --skip-email
+          curl -fsSL https://github.com/vidadecanesperu-max/lirep/releases/download/lirep-wp-v1.7.17/lirep.zip -o "$RUNNER_TEMP/lirep-1717.zip"
+          wp plugin install "$RUNNER_TEMP/lirep-1717.zip" --activate
+          wp option update lirep_public_prefix QA293001
+      - name: Real upgrade and rollback
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/qa293-wp"
+          wp --user=qaadmin eval-file "$GITHUB_WORKSPACE/wordpress/tests/qa293-real-wordpress.php"
+          test "$(wp plugin get lirep --field=version)" = 1.7.17
+          test "$(wp option get lirep_public_prefix)" = QA293001
