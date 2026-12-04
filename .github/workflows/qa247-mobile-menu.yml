@@ -35,6 +35,7 @@ jobs:
           node admin/tests/qa286-remote-manager.mjs
           node admin/tests/qa287-buttons.mjs
           node admin/tests/qa291-inventory-feedback.mjs
+          node admin/tests/qa292-domain-isolation.mjs
           node admin/tests/qa290-opaque-service-key.mjs
           php -l wordpress/lirep/includes/remote-manager.php
           node wordpress/tests/qa284b-remote.mjs
