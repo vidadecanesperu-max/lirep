@@ -343,6 +343,30 @@ function lirep_onboarding_page() {
           </section>
           <p><a class="button button-primary" href="<?php echo esc_url('https://lirep.360insol.com/?public_prefix=' . rawurlencode($prefix)); ?>" target="_blank" rel="noopener noreferrer">Administrar reclamaciones</a></p>
           <p class="description">Acceso administrativo exclusivo para usuarios autorizados. La activación requiere confirmar el correo de la empresa.</p>
+          <section class="lirep-panel" id="lirep-setup-remote">
+            <h3>Soporte técnico remoto (opcional)</h3>
+            <p>Permite a 360 Integral Solutions consultar la versión y última comunicación de esta instalación. No concede acceso a expedientes, contraseñas ni permisos para actualizar WordPress.</p>
+            <?php if (preg_match('/^[a-f0-9]{64}$/D', (string) get_option('lirep_remote_manager_token',''))) : ?>
+              <p>Vinculación local registrada. Consulta su estado o revoca la autorización en Remote Manager.</p>
+              <p><a class="button" href="<?php echo esc_url(admin_url('options-general.php?page=lirep-remote-manager')); ?>">Administrar autorización</a></p>
+            <?php elseif (is_ssl()) : ?>
+              <p>Si deseas autorizar el soporte, solicita a 360 Integral Solutions un código temporal para este dominio. Puedes continuar utilizando LIREP sin autorizarlo.</p>
+              <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
+                <?php wp_nonce_field('lirep_remote_manager_consent'); ?>
+                <input type="hidden" name="action" value="lirep_remote_manager_consent">
+                <input type="hidden" name="operation" value="pair">
+                <input type="hidden" name="return_to_setup" value="1">
+                <label>Código temporal de autorización (15 minutos)
+                  <input type="text" name="pair_code" maxlength="64" minlength="64" pattern="[a-fA-F0-9]{64}" autocomplete="off" required>
+                </label>
+                <label class="lirep-consent"><input type="checkbox" name="consent" value="1" required> Autorizo voluntariamente el soporte remoto para este dominio. Puedo revocarlo cuando lo desee.</label>
+                <?php submit_button('Autorizar soporte remoto', 'secondary'); ?>
+              </form>
+              <p class="description">No es un requisito de activación. Si no deseas autorizar el soporte, omite este apartado.</p>
+            <?php else : ?>
+              <p>La autorización requiere HTTPS. El uso de LIREP no depende de esta autorización.</p>
+            <?php endif; ?>
+          </section>
         </section>
       <?php elseif ($pending) : ?>
         <section class="lirep-panel" id="lirep-pending">

@@ -36,6 +36,8 @@ jobs:
           node admin/tests/qa287-buttons.mjs
           node admin/tests/qa291-inventory-feedback.mjs
           node admin/tests/qa292-domain-isolation.mjs
+          php -l wordpress/lirep/includes/onboarding.php
+          node wordpress/tests/qa294-onboarding-consent.mjs
           node admin/tests/qa290-opaque-service-key.mjs
           php -l wordpress/lirep/includes/remote-manager.php
           node wordpress/tests/qa284b-remote.mjs
