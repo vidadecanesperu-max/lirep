@@ -15,7 +15,7 @@ const html=fs.readFileSync("admin/soporte.html","utf8");
 const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
 assert.ok(script);
 new vm.Script(script.replace(/^\s*import[^\n]+\n/,""));
-assert.match(plugin,/Version: 1\.7\.18/);
+assert.match(plugin,/Version: 1\.7\.19/);
 assert.match(plugin,/includes\/remote-manager\.php/);
 for(const pattern of [
  /alter table public\.lirep_remote_pairing enable row level security/,
