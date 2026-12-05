@@ -3,7 +3,7 @@ Contributors: vidadecanesperu-max
 Tags: libro de reclamaciones, peru, reclamos, elementor, shortcode
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.7.19
+Stable tag: 1.7.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,9 @@ El ZIP se puede instalar en WordPress compatible, pero para recibir reclamacione
 La búsqueda de versiones utiliza GitHub Releases. Las actualizaciones normales se muestran en Plugins. Las automáticas de seguridad requieren activar la opción y publicar una versión oficial marcada [LIREP-SECURITY], con asset lirep.zip y digest SHA-256.
 
 == Release notes ==
+
+= 1.7.20 =
+* Enlaces institucionales del plugin y del desarrollador corregidos. Fuente de actualizaciones oficiales sin cambios.
 
 = 1.7.19 =
 * Soporte remoto opcional desde la pantalla de activación verificada; código temporal y consentimiento explícito.
