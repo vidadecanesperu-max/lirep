@@ -69,6 +69,6 @@ for(const [caption,panel] of [
 }
 assert.equal(materialCalls,1,"Local certified material generator ran");
 assert.equal(popups,1,"WordPress popup was requested");
-assert.match(html,/lirep-wp-v1\.7\.18/,"Latest stable release link");
+assert.match(html,/lirep-wp-v1\.7\.19/,"Latest stable release link");
 assert.doesNotMatch(html,/Versión oficial 1\.7\.16/);
 console.log("QA287 PASS | Buttons Usuarios / Remote Manager / Materiales / Soporte remoto open and close; materials renderer and popup invoked; latest release link");
