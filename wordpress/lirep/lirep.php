@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name: LIREP - Libro de Reclamaciones Virtual Peru
- * Plugin URI: https://github.com/vidadecanesperu-max/lirep
+ * Plugin URI: https://lirep.360insol.com/
  * Description: Libro de Reclamaciones LIREP multiempresa, compatible con WordPress, Gutenberg y Elementor. Los datos permanecen en LIREP.
  * Version: 1.7.19
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: 360 Integral Solutions
- * Author URI: https://vidadecanes.pe
+ * Author URI: https://360insol.com/
  * License: GPL-2.0-or-later
  * Text Domain: lirep
  * Update URI: https://github.com/vidadecanesperu-max/lirep

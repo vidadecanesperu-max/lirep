@@ -32,3 +32,7 @@ assert.match(onboardingJs,/data\.state === "active" && data\.invitation_sent/);
 assert.doesNotMatch(onboardingJs,/vuelve a pulsar «Verificar dominio y continuar»/);
 assert.match(onboardingJs,/const data = await run\("status"\)/);
 console.log("QA256 WORDPRESS PASS | full-width public form, no public sidebar, secure iframe");
+
+assert.match(php,/^ \* Plugin URI: https:\/\/lirep\.360insol\.com\/$/m);
+assert.match(php,/^ \* Author URI: https:\/\/360insol\.com\/$/m);
+assert.match(php,/^ \* Update URI: https:\/\/github\.com\/vidadecanesperu-max\/lirep$/m);
