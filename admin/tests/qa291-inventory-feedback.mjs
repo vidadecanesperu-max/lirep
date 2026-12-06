@@ -86,8 +86,8 @@ for(const [caption,panel] of [
 }
 assert.equal(materialCalls,1,"Local certified material generator ran");
 assert.equal(popups,1,"WordPress popup was requested");
-assert.equal((html.match(/lirep-wp-v1\.7\.19/g)||[]).length,2,"Both official release links");
-assert.match(html,/Versión oficial 1\.7\.19/,"Official version label");
-assert.doesNotMatch(html,/lirep-wp-v1\.7\.18/,"No stale official release links");
+assert.equal((html.match(/lirep-wp-v1\.7\.20/g)||[]).length,2,"Both official release links");
+assert.match(html,/Versión oficial 1\.7\.20/,"Official version label");
+assert.doesNotMatch(html,/lirep-wp-v1\.7\.(18|19)/,"No stale official release links");
 assert.doesNotMatch(html,/Versión oficial 1\.7\.16/);
 console.log("QA291 PASS | Visible inventory refresh count, per-domain heartbeat and failure retains prior data; existing controls still work");
